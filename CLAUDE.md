@@ -43,6 +43,11 @@ installer sur le téléphone** (le téléphone utilise son navigateur), en deux 
 - **Langue** : interface en français d'abord, anglais ensuite (fichiers de traduction dès le départ).
 - **Licence** : open source Apache 2.0, comme Motivy (à confirmer par Roger au moment de publier).
 
+## Prérequis sur le PC de Roger
+
+Go n'est pas installé (vérifié le 10/12/2026). Première action du jalon 1 : `winget install GoLang.Go`, puis
+rouvrir le terminal et vérifier `go version`. Gratuit, local : pas besoin de demander.
+
 ## Code à réutiliser
 
 `C:\xampp\htdocs\Projets\nealix\motivy\publisher\videos\recevoir.py` : récepteur Wi-Fi + QR code de Motivy (118 lignes,
