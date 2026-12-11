@@ -1,0 +1,16 @@
+{
+  "tel.titre": "Envoyer vers le PC",
+  "tel.intro": "Choisis tes vidéos ou tes photos. Garde l'écran allumé pendant l'envoi.",
+  "tel.choisir": "Choisir des vidéos",
+  "tel.ios": "Sur iPhone, touche « Options » en haut de la sélection et choisis « Actuel » pour garder la qualité d'origine.",
+  "tel.recu": "Reçu sur le PC : {nom}",
+  "tel.echec": "Échec : {raison}",
+  "tel.perdu": "Connexion perdue",
+  "pc.titre": "Relais",
+  "pc.scanne": "Scanne ce code avec l'appareil photo de ton téléphone",
+  "pc.reseau": "Le téléphone doit être sur le même Wi-Fi que ce PC.",
+  "pc.dossier": "Les fichiers arrivent dans",
+  "pc.recus": "Reçus",
+  "pc.aucun": "Rien pour l'instant.",
+  "pc.ferme": "Relais est fermé. Relance-le pour un nouvel envoi."
+}

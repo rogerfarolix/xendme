@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relais</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main>
+  <h1 data-t="tel.titre">Envoyer vers le PC</h1>
+  <p data-t="tel.intro"></p>
+  <label class="bouton"><span data-t="tel.choisir">Choisir des vidéos</span><input id="choix" type="file" multiple accept="video/*,image/*"></label>
+  <p class="note" id="ios" data-t="tel.ios" hidden></p>
+  <div id="liste"></div>
+</main>
+<script src="i18n.js"></script>
+<script src="telephone.js"></script>
+</body>
+</html>

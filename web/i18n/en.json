@@ -1,0 +1,16 @@
+{
+  "tel.titre": "Send to your PC",
+  "tel.intro": "Pick your videos or photos. Keep the screen on while sending.",
+  "tel.choisir": "Choose videos",
+  "tel.ios": "On iPhone, tap \"Options\" at the top of the picker and choose \"Current\" to keep the original quality.",
+  "tel.recu": "Received on the PC: {nom}",
+  "tel.echec": "Failed: {raison}",
+  "tel.perdu": "Connection lost",
+  "pc.titre": "Relais",
+  "pc.scanne": "Scan this code with your phone's camera",
+  "pc.reseau": "Your phone must be on the same Wi-Fi as this PC.",
+  "pc.dossier": "Files arrive in",
+  "pc.recus": "Received",
+  "pc.aucun": "Nothing yet.",
+  "pc.ferme": "Relais is closed. Start it again for a new transfer."
+}

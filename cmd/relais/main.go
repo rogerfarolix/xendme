@@ -1,0 +1,122 @@
+// Relais : envoyer des vidéos du téléphone au PC (et l'inverse) par le Wi-Fi local, sans compte.
+package main
+
+import (
+	"context"
+	"errors"
+	"flag"
+	"fmt"
+	"log"
+	"net"
+	"net/http"
+	"os"
+	"os/exec"
+	"os/signal"
+	"runtime"
+	"strconv"
+	"syscall"
+	"time"
+
+	"relais/internal/fichiers"
+	"relais/internal/reseau"
+	"relais/internal/serveur"
+)
+
+func main() {
+	dossier := flag.String("dossier", fichiers.DossierParDefaut(), "dossier où arrivent les fichiers")
+	port := flag.Int("port", 8790, "port pour le téléphone (un autre est choisi s'il est pris)")
+	ipForcee := flag.String("ip", "", "adresse IP locale à utiliser (détectée sinon)")
+	sansNav := flag.Bool("sans-navigateur", false, "ne pas ouvrir la page du PC")
+	flag.Parse()
+	log.SetFlags(log.Ltime)
+
+	ip := net.ParseIP(*ipForcee)
+	if ip == nil {
+		var err error
+		if ip, err = reseau.IPLocale(); err != nil {
+			fatal(err)
+		}
+	}
+
+	s, err := serveur.Nouveau(serveur.Config{Dossier: *dossier})
+	if err != nil {
+		fatal(err)
+	}
+	defer s.Fermer()
+
+	// Le téléphone : seulement sur l'adresse du réseau local, jamais sur toutes les interfaces.
+	lTel, err := net.Listen("tcp4", net.JoinHostPort(ip.String(), strconv.Itoa(*port)))
+	if err != nil {
+		lTel, err = net.Listen("tcp4", net.JoinHostPort(ip.String(), "0"))
+		if err != nil {
+			fatal(err)
+		}
+	}
+	urlTel := fmt.Sprintf("http://%s/%s/", lTel.Addr(), s.CodeTelephone())
+	s.DefinirURLTelephone(urlTel)
+
+	// La page du PC : seulement sur 127.0.0.1, invisible depuis le réseau.
+	lPC, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		fatal(err)
+	}
+	hotePC := lPC.Addr().String()
+	urlPC := fmt.Sprintf("http://%s/%s/", hotePC, s.CodePC())
+
+	srvTel := nouveauServeurHTTP(s.HandlerTelephone())
+	srvPC := nouveauServeurHTTP(s.HandlerPC(hotePC))
+	go servir(srvTel, lTel)
+	go servir(srvPC, lPC)
+
+	fmt.Println("Relais est prêt.")
+	fmt.Println("  Page du PC   :", urlPC)
+	fmt.Println("  Téléphone    :", urlTel)
+	fmt.Println("  Dossier      :", *dossier)
+	fmt.Println("Ferme cette fenêtre (ou Ctrl+C) pour arrêter : le lien du téléphone ne marchera plus.")
+	if !*sansNav {
+		ouvrir(urlPC)
+	}
+
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
+	<-stop
+	ctx, annuler := context.WithTimeout(context.Background(), 2*time.Second)
+	defer annuler()
+	srvTel.Shutdown(ctx)
+	srvPC.Shutdown(ctx)
+}
+
+func nouveauServeurHTTP(h http.Handler) *http.Server {
+	// Pas de ReadTimeout global : un envoi de plusieurs Go dure des minutes.
+	return &http.Server{Handler: h, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 2 * time.Minute}
+}
+
+func servir(srv *http.Server, l net.Listener) {
+	if err := srv.Serve(l); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		log.Println(err)
+	}
+}
+
+func ouvrir(url string) {
+	var c *exec.Cmd
+	switch runtime.GOOS {
+	case "windows":
+		c = exec.Command("rundll32", "url.dll,FileProtocolHandler", url)
+	case "darwin":
+		c = exec.Command("open", url)
+	default:
+		c = exec.Command("xdg-open", url)
+	}
+	if err := c.Start(); err != nil {
+		fmt.Println("Ouvre ce lien dans ton navigateur :", url)
+	}
+}
+
+func fatal(err error) {
+	fmt.Fprintln(os.Stderr, "Relais n'a pas pu démarrer :", err)
+	if runtime.GOOS == "windows" {
+		fmt.Fprintln(os.Stderr, "Appuie sur Entrée pour fermer.")
+		fmt.Scanln()
+	}
+	os.Exit(1)
+}
