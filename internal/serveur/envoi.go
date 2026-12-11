@@ -33,6 +33,7 @@ const (
 	morceauMax     = 64 << 20 // taille maximale d'un morceau accepté
 	envoisOuverts  = 200      // envois inachevés simultanés au plus, pour borner la mémoire
 	longueurNomMax = 1024
+	margeDisque    = 256 << 20 // on garde toujours au moins 256 Mo libres sur le disque du PC
 )
 
 type envoi struct {
@@ -74,6 +75,10 @@ func (s *Serveur) creerEnvoi(w http.ResponseWriter, r *http.Request) {
 	defer s.mu.Unlock()
 	if e, ok := s.parCle[cle]; ok && !e.fini {
 		repondreJSON(w, http.StatusOK, map[string]any{"id": e.id, "recu": e.recuLu()})
+		return
+	}
+	if libre := espaceLibre(s.dossier); libre >= 0 && libre < d.Taille+margeDisque {
+		repondreErreur(w, http.StatusInsufficientStorage, "disque plein")
 		return
 	}
 	if len(s.parCle) >= envoisOuverts {

@@ -34,8 +34,19 @@ Cocher chaque jalon une fois vérifié pour de vrai, avec une ligne « Vérifié
   (« Montage final été.mp4 »), aucune erreur de console. Reprise réelle : téléchargement de 2 Go coupé à 91 Mo
   par curl, repris avec `-C -` (HTTP 206), empreinte identique. Consigne iPhone (Fichiers > Téléchargements >
   Partager > Enregistrer la vidéo) et Android affichées : à confirmer sur un vrai iPhone (`docs/IPHONE.md`).
-- [ ] **5. Interface soignée** : page PC et page téléphone finales (sobres, Inter, gros boutons), français et anglais,
+- [x] **5. Interface soignée** : page PC et page téléphone finales (sobres, Inter, gros boutons), français et anglais,
   états d'erreur clairs (pas le même Wi-Fi, session expirée, espace disque plein).
+  Vérifié le 11/12/2026 : Inter embarquée dans l'exécutable (aucune requête vers Internet), page du PC en deux
+  colonnes (une seule en fenêtre étroite), « Téléphone connecté » / « En attente du téléphone », aide « Rien ne
+  s'ouvre ? » (même Wi-Fi, pare-feu Windows, adresse à taper), espace libre affiché et contrôlé avant chaque envoi
+  (507 si le fichier ne tient pas, test Go), états vides rédigés, erreurs en ligne au lieu de fenêtres d'alerte.
+  Captures relues en français et en anglais (navigateur en `en-US`), PC large et étroit, iPhone en WebKit.
+  États d'erreur provoqués pour de vrai : Relais arrêté pendant que les pages sont ouvertes (téléphone : « Le PC ne
+  répond plus... », PC : « Relais est fermé... »), puis relancé (téléphone : « Relais a été fermé sur le PC.
+  Rescanne le QR code. »). Toutes les clés de traduction présentes dans les deux langues, espaces insécables en
+  français, aucun tiret cadratin. Série de bout en bout rejouée après la refonte : 2 Go WebKit avec coupure,
+  300 Mo Chromium avec coupure, téléchargements 300 Mo et 2 Go, SHA-256 identique partout. Captures dans
+  `docs/captures/`.
 - [ ] **6. Sécurité** : revue complète (code de session en temps constant, chemins, limites, en-têtes), tests dédiés.
   Faire passer l'agent `auditeur-securite`.
 - [ ] **7. Livraison** : GitHub Action qui compile Windows et Linux, README avec captures, guide « premier envoi ».

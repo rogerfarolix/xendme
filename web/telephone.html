@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>Relais</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <main>
+  <p class="bandeau" id="bandeau" role="alert" hidden></p>
   <h1 data-t="tel.titre">Envoyer vers le PC</h1>
   <p data-t="tel.intro"></p>
   <label class="bouton"><span data-t="tel.choisir">Choisir des vidéos</span><input id="choix" type="file" multiple accept="video/*,image/*"></label>
   <p class="note" id="ios" data-t="tel.ios" hidden></p>
-  <div id="liste"></div>
+  <div id="liste" aria-live="polite"></div>
 
   <section id="blocPC" hidden>
     <h2 data-t="tel.duPC"></h2>
@@ -21,6 +23,7 @@
   </section>
 </main>
 <script src="i18n.js"></script>
+<script src="commun.js"></script>
 <script src="telephone.js"></script>
 <script src="recevoir.js"></script>
 </body>

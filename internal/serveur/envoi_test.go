@@ -165,6 +165,22 @@ func TestMorceauAbimeRefuseEtRetire(t *testing.T) {
 	}
 }
 
+func TestDisquePleinAnnonceAvantLEnvoi(t *testing.T) {
+	s, ts, d := nouveauTest(t)
+	s.cfg.TailleMax = 1 << 62
+	libre := espaceLibre(d)
+	if libre < 0 {
+		t.Skip("espace libre inconnu sur ce système")
+	}
+	c := client{t, ts.URL + "/" + s.CodeTelephone() + "/"}
+	if code, rep := c.creer("enorme.mov", libre, 0); code != 507 {
+		t.Fatalf("fichier plus gros que l'espace libre : %d %v", code, rep)
+	}
+	if code, _ := c.creer("petit.mov", 10, 0); code != 201 {
+		t.Fatalf("petit fichier : %d", code)
+	}
+}
+
 func TestEnvoiRefuse(t *testing.T) {
 	s, ts, d := nouveauTest(t)
 	c := client{t, ts.URL + "/" + s.CodeTelephone() + "/"}

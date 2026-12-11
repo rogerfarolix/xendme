@@ -12,21 +12,16 @@ choix.addEventListener('change', async () => {
   for (let i = 0; i < files.length; i++) await envoyer(files[i], lignes[i]);
 });
 
-function mo(n) { return Math.max(1, Math.round(n / 1e6)) + ' Mo'; }
-
 function ligne(f) {
-  const d = document.createElement('div');
-  d.className = 'fichier';
-  const nom = document.createElement('div');
-  nom.className = 'nom';
-  nom.textContent = f.name + ' · ' + mo(f.size);
-  d.append(nom);
-  d.insertAdjacentHTML('beforeend', '<div class="barre"><i></i></div><div class="etat"></div>');
-  liste.append(d);
-  const etat = d.querySelector('.etat');
+  const d = carte(f.name, taille(f.size));
+  barre(d, 0);
+  const etat = document.createElement('div');
+  etat.className = 'etat';
   etat.textContent = t('tel.attente');
+  d.append(etat);
+  liste.append(d);
   return {
-    barre: d.querySelector('i'),
+    avancer(n) { barre(d, n / f.size); },
     etat(texte, classe) { etat.className = 'etat' + (classe ? ' ' + classe : ''); etat.textContent = texte; },
   };
 }
@@ -56,7 +51,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
 
 async function envoyer(f, l) {
   let id, recu = 0, essais = 0, abimes = 0;
-  const afficher = n => { l.barre.style.width = (100 * n / f.size) + '%'; };
+  const afficher = n => l.avancer(n);
   for (;;) {
     try {
       if (!id) {
@@ -78,7 +73,7 @@ async function envoyer(f, l) {
         if (r.fini) { l.etat(t('tel.recu', { nom: r.nom }), 'ok'); return; }
       }
     } catch (e) {
-      if (e.statut === 404) { l.etat(t('tel.expire'), 'ko'); return; }
+      if (e.statut === 404) { l.etat(t('tel.expire'), 'ko'); bandeau(t('tel.expire')); return; }
       // Le PC dit où il en est (position inattendue, morceau coupé) : on repart de là.
       if (e.corps.recu !== undefined) { recu = e.corps.recu; afficher(recu); continue; }
       // Morceau abîmé en route : le PC l'a retiré, on le renvoie (trois fois au plus).
@@ -91,7 +86,7 @@ async function envoyer(f, l) {
       if (id) {
         try { const r = await requete('GET', 'api/envois/' + id); recu = r.recu; afficher(recu);
           if (r.fini) { l.etat(t('tel.recu', { nom: r.nom }), 'ok'); return; }
-        } catch (e2) { if (e2.statut === 404) { l.etat(t('tel.expire'), 'ko'); return; } }
+        } catch (e2) { if (e2.statut === 404) { l.etat(t('tel.expire'), 'ko'); bandeau(t('tel.expire')); return; } }
       }
     }
   }

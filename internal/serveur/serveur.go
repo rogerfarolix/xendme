@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"relais/internal/session"
@@ -51,6 +52,8 @@ type Serveur struct {
 	partiels map[string]bool // dossiers d'envois inachevés à effacer en fermant
 	partages map[string]*Partage
 	temp     string // dossier des fichiers déposés sur le PC pour le téléphone
+
+	contact atomic.Int64 // dernière requête du téléphone (Unix ms), pour afficher « Téléphone connecté »
 }
 
 // Nouveau prépare une session avec deux codes neufs.
@@ -108,7 +111,11 @@ func (s *Serveur) HandlerTelephone() http.Handler {
 	mux.HandleFunc("GET /api/partages", s.partagesTelephone)
 	mux.HandleFunc("GET /partages/{id}/{nom}", s.telecharger)
 	mux.Handle("GET /", statique())
-	return securiser(s.codeTel, "", mux)
+	suivi := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		s.contact.Store(time.Now().UnixMilli())
+		mux.ServeHTTP(w, r)
+	})
+	return securiser(s.codeTel, "", suivi)
 }
 
 // HandlerPC sert la page du PC sous /<code>/, seulement si on l'appelle par hote (127.0.0.1:port),
@@ -178,7 +185,9 @@ func servirWeb(w http.ResponseWriter, r *http.Request, nom string) {
 		http.NotFound(w, r)
 		return
 	}
-	if t := mime.TypeByExtension(path.Ext(nom)); t != "" {
+	if path.Ext(nom) == ".woff2" {
+		w.Header().Set("Content-Type", "font/woff2")
+	} else if t := mime.TypeByExtension(path.Ext(nom)); t != "" {
 		w.Header().Set("Content-Type", t)
 	}
 	w.Write(b)
@@ -213,7 +222,8 @@ func (s *Serveur) etat(w http.ResponseWriter, r *http.Request) {
 	dossier := s.dossier
 	s.mu.Unlock()
 	repondreJSON(w, http.StatusOK, map[string]any{"url": s.urlTel, "dossier": dossier, "recus": recus, "enCours": enCours,
-		"partages": s.listePartages()})
+		"partages": s.listePartages(), "libre": espaceLibre(dossier),
+		"telephone": time.Since(time.UnixMilli(s.contact.Load())) < 6*time.Second})
 }
 
 func (s *Serveur) changerDossier(w http.ResponseWriter, r *http.Request) {

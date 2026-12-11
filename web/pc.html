@@ -3,42 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>Relais</title>
 <link rel="stylesheet" href="app.css">
 </head>
-<body>
+<body class="pc">
 <main>
-  <h1 data-t="pc.titre">Relais</h1>
-  <p data-t="pc.scanne"></p>
-  <div class="qr"><img src="qr.svg" alt="QR code"></div>
-  <div class="url" id="url"></div>
-  <p class="note" data-t="pc.reseau"></p>
+  <p class="bandeau" id="bandeau" role="alert" hidden></p>
+  <div class="colonnes">
+    <section>
+      <p class="marque">Relais</p>
+      <h1 data-t="pc.scanne"></h1>
+      <p class="note" data-t="pc.reseau"></p>
+      <div class="qr"><img src="qr.svg" alt=""></div>
+      <p class="statut" id="statut" aria-live="polite"></p>
+      <details>
+        <summary data-t="pc.aide"></summary>
+        <ol>
+          <li data-t="pc.aide1"></li>
+          <li data-t="pc.aide2"></li>
+          <li data-t="pc.aide3"></li>
+        </ol>
+        <div class="url" id="url"></div>
+      </details>
+    </section>
 
-  <h2 data-t="pc.versTel"></h2>
-  <label class="depot" id="depot">
-    <span data-t="pc.glisse"></span>
-    <span class="petit" data-t="pc.ajouter"></span>
-    <input id="ajout" type="file" multiple accept="video/*,image/*">
-  </label>
-  <div id="partages"></div>
+    <section>
+      <h2 data-t="pc.recus"></h2>
+      <div class="chemin">
+        <div class="texte" id="dossier"></div>
+        <button class="petit" id="ouvrir" type="button" data-t="pc.ouvrir"></button>
+        <button class="petit secondaire" id="changer" type="button" data-t="pc.changer"></button>
+      </div>
+      <form id="formDossier" class="formDossier" hidden>
+        <input id="champDossier" type="text" spellcheck="false" autocomplete="off" aria-labelledby="changer">
+        <button class="petit" type="submit" data-t="pc.enregistrer"></button>
+      </form>
+      <p class="note ko" id="dossierKo" data-t="pc.dossierko" hidden></p>
+      <p class="libre" id="libre"></p>
+      <div id="enCours"></div>
+      <div id="recus" aria-live="polite"></div>
 
-  <h2 data-t="pc.dossier"></h2>
-  <div class="chemin" id="dossier"></div>
-  <form id="formDossier" class="formDossier" hidden>
-    <input id="champDossier" type="text" spellcheck="false" autocomplete="off">
-    <button class="petit" type="submit" data-t="pc.enregistrer"></button>
-  </form>
-  <p class="note ko" id="dossierKo" data-t="pc.dossierko" hidden></p>
-  <div class="actions">
-    <button class="petit" id="ouvrir" type="button" data-t="pc.ouvrir"></button>
-    <button class="petit secondaire" id="changer" type="button" data-t="pc.changer"></button>
+      <h2 data-t="pc.versTel"></h2>
+      <label class="depot" id="depot">
+        <span data-t="pc.glisse"></span>
+        <span class="petit" data-t="pc.ajouter"></span>
+        <input id="ajout" type="file" multiple accept="video/*,image/*">
+      </label>
+      <div id="partages"></div>
+    </section>
   </div>
-
-  <div id="blocEnCours" hidden><h2 data-t="pc.encours"></h2><div id="enCours"></div></div>
-  <h2 data-t="pc.recus"></h2>
-  <div id="recus"></div>
 </main>
 <script src="i18n.js"></script>
+<script src="commun.js"></script>
 <script src="pc.js"></script>
 <script src="partager.js"></script>
 </body>

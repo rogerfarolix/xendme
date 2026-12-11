@@ -10,6 +10,10 @@ reprise automatique, empreinte SHA-256 identique avant et après, aucune erreur 
 |---|---|---|
 | ![](captures/iphone-accueil.png) | ![](captures/iphone-coupure.png) | ![](captures/iphone-recu.png) |
 
+| Fichiers venant du PC | Relais relancé sur le PC | PC injoignable |
+|---|---|---|
+| ![](captures/iphone-du-pc.png) | ![](captures/iphone-session-expiree.png) | ![](captures/iphone-pc-injoignable.png) |
+
 Défaut trouvé et corrigé grâce à WebKit : la version Windows du WebKit de Playwright envoyait le premier morceau du
 fichier à la place de chacun des suivants quand on lui passait une tranche de fichier (`Blob.slice`). Le téléphone
 lit maintenant chaque morceau en mémoire avant de l'envoyer, et chaque morceau porte un CRC-32 que le PC vérifie :
@@ -31,6 +35,8 @@ Préparer : sur le PC, lancer `dist\relais.exe` (si Windows demande l'accès au 
 **réseaux privés**). iPhone sur le même Wi-Fi.
 
 - [ ] Le QR code scanné avec l'appareil photo ouvre la page « Envoyer vers le PC » dans Safari.
+- [ ] Les titres et le gros bouton sont en gras (police Inter embarquée ; le WebKit de Playwright pour Windows ne
+  l'affiche pas en gras, Safari sur iPhone devrait).
 - [ ] Le bouton « Choisir des vidéos » ouvre un menu (Photothèque, Prendre une photo ou une vidéo, Choisir un fichier).
 - [ ] Dans la Photothèque, iOS propose-t-il une option de taille ou de format ? **Faire une capture d'écran** de
   chaque écran où un choix apparaît, et noter les libellés exacts.
