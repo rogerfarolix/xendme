@@ -80,7 +80,7 @@ func TestEnvoiParMorceauxQualiteEtDate(t *testing.T) {
 	if fi, _ := os.Stat(chemin); !fi.ModTime().Equal(date) {
 		t.Fatalf("date %v, attendu %v", fi.ModTime(), date)
 	}
-	if _, err := os.Stat(filepath.Join(d, ".xendme-partiel", id+".part")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(s.dossierPartiel(d), id+".part")); !os.IsNotExist(err) {
 		t.Fatal("le fichier partiel doit disparaître")
 	}
 	// Le même fichier renvoyé après la fin : nouvel envoi, aucun écrasement.

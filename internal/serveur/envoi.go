@@ -118,12 +118,12 @@ func (s *Serveur) creerEnvoi(w http.ResponseWriter, r *http.Request) {
 		repondreErreur(w, http.StatusTooManyRequests, "trop d'envois en cours")
 		return
 	}
-	dp := dossierPartiel(s.dossier)
+	dp := s.dossierPartiel(s.dossier)
 	if err := os.MkdirAll(dp, 0o755); err != nil {
 		repondreErreur(w, http.StatusInternalServerError, "écriture impossible")
 		return
 	}
-	cacher(dp)
+	cacher(filepath.Dir(dp))
 	s.partiels[dp] = true
 	e := &envoi{id: session.Nouveau(), cle: cle, nom: nom, dossier: s.dossier, taille: d.Taille}
 	e.partiel = filepath.Join(dp, e.id+".part")

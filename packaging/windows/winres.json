@@ -1,0 +1,33 @@
+{
+  "RT_GROUP_ICON": {
+    "#1": { "0000": ["icone-256.png"] }
+  },
+  "RT_MANIFEST": {
+    "#1": {
+      "0409": {
+        "identity": { "name": "XendMe", "version": "1.1.0.0" },
+        "description": "XendMe",
+        "minimum-os": "win10",
+        "execution-level": "as invoker",
+        "dpi-awareness": "per monitor v2",
+        "use-common-controls-v6": true
+      }
+    }
+  },
+  "RT_VERSION": {
+    "#1": {
+      "0000": {
+        "fixed": { "file_version": "1.1.0.0", "product_version": "1.1.0.0" },
+        "info": {
+          "0409": {
+            "CompanyName": "Roger Gnanih",
+            "FileDescription": "XendMe",
+            "LegalCopyright": "Apache 2.0",
+            "ProductName": "XendMe",
+            "ProductVersion": "1.1.0"
+          }
+        }
+      }
+    }
+  }
+}

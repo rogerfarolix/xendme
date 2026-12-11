@@ -170,7 +170,7 @@ func TestEnvoisAbandonnesNeBloquentPas(t *testing.T) {
 	if code, _ := c.appel("GET", "api/envois/"+ids[0], nil); code != 404 {
 		t.Fatalf("envoi abandonné encore connu : %d", code)
 	}
-	parts, _ := os.ReadDir(filepath.Join(d, ".xendme-partiel"))
+	parts, _ := os.ReadDir(s.dossierPartiel(d))
 	if len(parts) != 1 {
 		t.Fatalf("%d fichiers partiels, attendu 1", len(parts))
 	}
@@ -211,5 +211,40 @@ func TestListeDesRecusPlafonnee(t *testing.T) {
 	json.NewDecoder(r.Body).Decode(&e)
 	if len(e.Recus) != recusAffiches || e.Total != 5000 {
 		t.Fatalf("%d reçus renvoyés, total %d", len(e.Recus), e.Total)
+	}
+}
+
+func TestDeuxiemeInstanceNEffacePasLesEnvoisDeLaPremiere(t *testing.T) {
+	d := t.TempDir()
+	a, err := Nouveau(Config{Dossier: d, TailleMax: 50 << 20})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ts := httptest.NewServer(a.HandlerTelephone())
+	defer ts.Close()
+	c := client{t, ts.URL + "/" + a.CodeTelephone() + "/"}
+	_, rep := c.creer("en-cours.mp4", 10, 1)
+	id := rep["id"].(string)
+	c.morceau(id, 0, []byte("12345"))
+
+	if _, err := Nouveau(Config{Dossier: d, TailleMax: 50 << 20}); err != nil {
+		t.Fatal(err)
+	}
+	// La première instance doit pouvoir finir son envoi.
+	if code, rep := c.morceau(id, 5, []byte("67890")); code != 200 || rep["fini"] != true {
+		t.Fatalf("envoi de la première instance cassé par la seconde : %d %v", code, rep)
+	}
+}
+
+func TestRestesPartielsDUneInstanceArreteeEffaces(t *testing.T) {
+	d := t.TempDir()
+	mort := filepath.Join(d, ".xendme-partiel", "999999-ancien")
+	os.MkdirAll(mort, 0o755)
+	os.WriteFile(filepath.Join(mort, "x.part"), []byte("x"), 0o644)
+	if _, err := Nouveau(Config{Dossier: d}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(mort); !os.IsNotExist(err) {
+		t.Fatal("les envois inachevés d'une instance arrêtée doivent être effacés")
 	}
 }

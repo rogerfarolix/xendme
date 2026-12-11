@@ -4,6 +4,7 @@ package serveur
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"io/fs"
 	"log"
@@ -12,6 +13,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -55,6 +57,8 @@ type Serveur struct {
 	partages map[string]*Partage
 	temp     string // dossier des fichiers déposés sur le PC pour le téléphone
 
+	instance string // pid-aléatoire : sous-dossier des envois inachevés propre à cette instance
+
 	contact atomic.Int64 // dernière requête du téléphone (Unix ms), pour afficher « Téléphone connecté »
 }
 
@@ -71,7 +75,8 @@ func Nouveau(cfg Config) (*Serveur, error) {
 		envois: map[string]*envoi{}, parCle: map[string]*envoi{}, partiels: map[string]bool{},
 		partages: map[string]*Partage{},
 	}
-	os.RemoveAll(dossierPartiel(cfg.Dossier)) // restes d'une session précédente
+	s.instance = fmt.Sprintf("%d-%s", os.Getpid(), session.Nouveau()[:8])
+	nettoyerPartiels(cfg.Dossier) // restes d'une instance arrêtée sans pouvoir fermer
 	nettoyerRestes()
 	return s, nil
 }
@@ -104,7 +109,25 @@ func (s *Serveur) Dossier() string {
 
 const recusAffiches = 100
 
-func dossierPartiel(dossier string) string { return filepath.Join(dossier, ".xendme-partiel") }
+// dossierPartiel : envois inachevés de cette instance, dans un sous-dossier qui lui est propre,
+// pour que deux XendMe ouverts sur le même dossier ne s'effacent pas l'un l'autre.
+func (s *Serveur) dossierPartiel(dossier string) string {
+	return filepath.Join(dossier, ".xendme-partiel", s.instance)
+}
+
+// nettoyerPartiels efface les envois inachevés des instances qui ne tournent plus.
+func nettoyerPartiels(dossier string) {
+	racine := filepath.Join(dossier, ".xendme-partiel")
+	entrees, _ := os.ReadDir(racine)
+	for _, e := range entrees {
+		pidTexte, _, _ := strings.Cut(e.Name(), "-")
+		pid, err := strconv.Atoi(pidTexte)
+		if e.IsDir() && err == nil && (pid == os.Getpid() || processusVivant(pid)) {
+			continue
+		}
+		os.RemoveAll(filepath.Join(racine, e.Name()))
+	}
+}
 
 // HandlerTelephone sert la page du téléphone sous /<code>/.
 func (s *Serveur) HandlerTelephone() http.Handler {

@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
+	"path/filepath"
 	"runtime"
 	"strconv"
 	"syscall"
@@ -30,7 +31,7 @@ func main() {
 	dossier := flag.String("dossier", "", "dossier où arrivent les fichiers (Vidéos\\XendMe par défaut)")
 	port := flag.Int("port", 8790, "port pour le téléphone (un autre est choisi s'il est pris)")
 	ipForcee := flag.String("ip", "", "adresse IP locale à utiliser (détectée sinon)")
-	sansNav := flag.Bool("sans-navigateur", false, "ne pas ouvrir la page du PC")
+	sansNav := flag.Bool("sans-navigateur", false, "n'ouvrir ni fenêtre ni navigateur (tests)")
 	afficherVersion := flag.Bool("version", false, "afficher la version et quitter")
 	flag.Parse()
 	if *afficherVersion {
@@ -38,6 +39,9 @@ func main() {
 		return
 	}
 	log.SetFlags(log.Ltime)
+	if sansConsole() {
+		journalDansFichier()
+	}
 
 	var ip net.IP
 	if *ipForcee != "" {
@@ -103,18 +107,49 @@ func main() {
 	fmt.Println("  Page du PC   :", urlPC)
 	fmt.Println("  Téléphone    :", urlTel)
 	fmt.Println("  Dossier      :", *dossier)
-	fmt.Println("Ferme cette fenêtre (ou Ctrl+C) pour arrêter : le lien du téléphone ne marchera plus.")
-	if !*sansNav {
+	fmt.Println("Ferme XendMe (ou Ctrl+C) pour arrêter : le lien du téléphone ne marchera plus.")
+
+	arret, finSignaux := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer finSignaux()
+	switch choisirAffichage(runtime.GOOS, os.Getenv("XENDME_SANS_FENETRE") != "", *sansNav) {
+	case enFenetre:
+		go func() { <-arret.Done(); fermerFenetre() }()
+		if err := ouvrirFenetre(urlPC, "XendMe"); err == nil {
+			break // fenêtre fermée : on arrête
+		} else {
+			log.Println("fenêtre indisponible, ouverture dans le navigateur :", err)
+		}
 		ouvrir(urlPC)
+		<-arret.Done()
+	case enNavigateur:
+		ouvrir(urlPC)
+		<-arret.Done()
+	default:
+		<-arret.Done()
 	}
 
-	stop := make(chan os.Signal, 1)
-	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
-	<-stop
 	ctx, annuler := context.WithTimeout(context.Background(), 2*time.Second)
 	defer annuler()
 	srvTel.Shutdown(ctx)
 	srvPC.Shutdown(ctx)
+}
+
+// journalDansFichier : sans console (application fenêtrée), les messages vont dans un fichier.
+func journalDansFichier() {
+	d, err := os.UserConfigDir()
+	if err != nil {
+		return
+	}
+	d = filepath.Join(d, "XendMe")
+	if os.MkdirAll(d, 0o755) != nil {
+		return
+	}
+	f, err := os.OpenFile(filepath.Join(d, "xendme.log"), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644)
+	if err != nil {
+		return
+	}
+	os.Stdout, os.Stderr = f, f
+	log.SetOutput(f)
 }
 
 func nouveauServeurHTTP(h http.Handler) *http.Server {
@@ -145,7 +180,9 @@ func ouvrir(url string) {
 
 func fatal(err error) {
 	fmt.Fprintln(os.Stderr, "XendMe n'a pas pu démarrer :", err)
-	if runtime.GOOS == "windows" {
+	if sansConsole() {
+		alerte("XendMe", "XendMe n'a pas pu démarrer : "+err.Error())
+	} else if runtime.GOOS == "windows" {
 		fmt.Fprintln(os.Stderr, "Appuie sur Entrée pour fermer.")
 		fmt.Scanln()
 	}

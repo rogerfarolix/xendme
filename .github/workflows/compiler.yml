@@ -44,7 +44,8 @@ jobs:
         run: |
           mkdir -p dist
           drapeaux="-s -w -X main.version=$VERSION"
-          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$drapeaux" -o dist/xendme-windows-amd64.exe ./cmd/xendme
+          # -H windowsgui : application fenêtrée, sans fenêtre de console (icône et manifeste : cmd/xendme/*.syso)
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$drapeaux -H windowsgui" -o dist/xendme-windows-amd64.exe ./cmd/xendme
           GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags "$drapeaux" -o dist/xendme-linux-amd64 ./cmd/xendme
           GOOS=linux   GOARCH=arm64 go build -trimpath -ldflags "$drapeaux" -o dist/xendme-linux-arm64 ./cmd/xendme
       - name: Paquets .deb
