@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// DossierParDefaut renvoie le dossier Vidéos de l'utilisateur, suivi de « Relais ».
+// DossierParDefaut renvoie le dossier Vidéos de l'utilisateur, suivi de « XendMe ».
 func DossierParDefaut() string {
 	maison, err := os.UserHomeDir()
 	if err != nil {
@@ -22,5 +22,5 @@ func DossierParDefaut() string {
 			}
 		}
 	}
-	return filepath.Join(videos, "Relais")
+	return filepath.Join(videos, "XendMe")
 }

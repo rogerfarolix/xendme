@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"relais/web"
+	"github.com/rogerfarolix/xendme/web"
 )
 
 // Tests dédiés aux exigences de sécurité du cahier des charges.
@@ -36,7 +36,7 @@ func TestCheminsPiegesDansLURL(t *testing.T) {
 		}
 		b, _ := io.ReadAll(r.Body)
 		r.Body.Close()
-		if r.StatusCode == 200 && (bytes.Contains(b, []byte("module relais")) || bytes.Contains(b, []byte("package "))) {
+		if r.StatusCode == 200 && (bytes.Contains(b, []byte("module xendme")) || bytes.Contains(b, []byte("package "))) {
 			t.Errorf("%s a servi un fichier source", chemin)
 		}
 		if r.StatusCode == 200 && strings.HasSuffix(chemin, "pc.html") {
@@ -170,13 +170,13 @@ func TestEnvoisAbandonnesNeBloquentPas(t *testing.T) {
 	if code, _ := c.appel("GET", "api/envois/"+ids[0], nil); code != 404 {
 		t.Fatalf("envoi abandonné encore connu : %d", code)
 	}
-	parts, _ := os.ReadDir(filepath.Join(d, ".relais-partiel"))
+	parts, _ := os.ReadDir(filepath.Join(d, ".xendme-partiel"))
 	if len(parts) != 1 {
 		t.Fatalf("%d fichiers partiels, attendu 1", len(parts))
 	}
 }
 
-func TestRestesDUnRelaisTueSontEffaces(t *testing.T) {
+func TestRestesDUnXendMeTueSontEffaces(t *testing.T) {
 	mort := filepath.Join(os.TempDir(), fmt.Sprintf("%s%d-test", prefixeTemp, 999999))
 	vivant := filepath.Join(os.TempDir(), fmt.Sprintf("%s%d-test", prefixeTemp, os.Getpid()))
 	for _, d := range []string{mort, vivant} {
@@ -186,10 +186,10 @@ func TestRestesDUnRelaisTueSontEffaces(t *testing.T) {
 	defer os.RemoveAll(vivant)
 	nettoyerRestes()
 	if _, err := os.Stat(mort); !os.IsNotExist(err) {
-		t.Error("le dossier d'un Relais arrêté doit être effacé")
+		t.Error("le dossier d'un XendMe arrêté doit être effacé")
 	}
 	if _, err := os.Stat(vivant); err != nil {
-		t.Error("le dossier d'un Relais ouvert doit être gardé")
+		t.Error("le dossier d'un XendMe ouvert doit être gardé")
 	}
 }
 

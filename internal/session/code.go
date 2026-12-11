@@ -1,5 +1,5 @@
-// Package session gère les codes secrets d'une session Relais.
-// Un code n'existe qu'en mémoire : il disparaît quand on ferme Relais.
+// Package session gère les codes secrets d'une session XendMe.
+// Un code n'existe qu'en mémoire : il disparaît quand on ferme XendMe.
 package session
 
 import (
@@ -12,7 +12,7 @@ import (
 func Nouveau() string {
 	b := make([]byte, 16)
 	if _, err := rand.Read(b); err != nil {
-		panic("relais : générateur aléatoire indisponible : " + err.Error())
+		panic("xendme : générateur aléatoire indisponible : " + err.Error())
 	}
 	return base64.RawURLEncoding.EncodeToString(b)
 }

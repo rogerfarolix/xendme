@@ -17,8 +17,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"relais/internal/session"
-	"relais/web"
+	"github.com/rogerfarolix/xendme/internal/session"
+	"github.com/rogerfarolix/xendme/web"
 )
 
 // Config regroupe les réglages d'une session.
@@ -37,7 +37,7 @@ type Recu struct {
 	Quand  time.Time `json:"quand"`
 }
 
-// Serveur porte l'état d'une session Relais. Tout est en mémoire : fermer Relais efface tout.
+// Serveur porte l'état d'une session XendMe. Tout est en mémoire : fermer XendMe efface tout.
 type Serveur struct {
 	cfg     Config
 	codeTel string
@@ -102,7 +102,7 @@ func (s *Serveur) Dossier() string {
 
 const recusAffiches = 100
 
-func dossierPartiel(dossier string) string { return filepath.Join(dossier, ".relais-partiel") }
+func dossierPartiel(dossier string) string { return filepath.Join(dossier, ".xendme-partiel") }
 
 // HandlerTelephone sert la page du téléphone sous /<code>/.
 func (s *Serveur) HandlerTelephone() http.Handler {

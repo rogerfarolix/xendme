@@ -19,7 +19,7 @@ func Chemin() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(d, "Relais", "reglages.json"), nil
+	return filepath.Join(d, "XendMe", "reglages.json"), nil
 }
 
 // Charger lit les réglages ; un fichier absent ou illisible donne des réglages vides.

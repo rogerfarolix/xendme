@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"relais/internal/fichiers"
-	"relais/internal/session"
+	"github.com/rogerfarolix/xendme/internal/fichiers"
+	"github.com/rogerfarolix/xendme/internal/session"
 )
 
 // Du PC vers le téléphone :
@@ -24,7 +24,7 @@ import (
 //	téléphone GET    /api/partages         -> [{id, nom, taille}]
 //	téléphone GET    /partages/{id}/{nom}  -> le fichier, avec reprise (en-tête Range)
 //
-// Les fichiers déposés sont copiés dans un dossier temporaire effacé quand on ferme Relais.
+// Les fichiers déposés sont copiés dans un dossier temporaire effacé quand on ferme XendMe.
 
 // Partage est un fichier mis à disposition du téléphone.
 type Partage struct {
@@ -39,7 +39,7 @@ func (s *Serveur) dossierPartages() (string, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.temp == "" {
-		// Le numéro du processus dans le nom permet de nettoyer au démarrage les restes d'un Relais tué.
+		// Le numéro du processus dans le nom permet de nettoyer au démarrage les restes d'un XendMe tué.
 		d, err := os.MkdirTemp("", fmt.Sprintf("%s%d-", prefixeTemp, os.Getpid()))
 		if err != nil {
 			return "", err
@@ -49,10 +49,10 @@ func (s *Serveur) dossierPartages() (string, error) {
 	return s.temp, nil
 }
 
-const prefixeTemp = "relais-partage-"
+const prefixeTemp = "xendme-partage-"
 
-// nettoyerRestes efface les dossiers temporaires laissés par un Relais qui n'a pas pu se fermer proprement
-// (tué, plantage, coupure de courant). Ceux d'un Relais encore ouvert sont gardés.
+// nettoyerRestes efface les dossiers temporaires laissés par un XendMe qui n'a pas pu se fermer proprement
+// (tué, plantage, coupure de courant). Ceux d'un XendMe encore ouvert sont gardés.
 func nettoyerRestes() {
 	dossiers, _ := filepath.Glob(filepath.Join(os.TempDir(), prefixeTemp+"*"))
 	for _, d := range dossiers {

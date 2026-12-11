@@ -1,4 +1,4 @@
-# Cahier des charges de Relais
+# Cahier des charges de XendMe
 
 ## Le besoin
 
@@ -10,13 +10,13 @@ Roger après l'annonce de Motivy.
 ## Les deux parcours (le cœur du produit)
 
 **Téléphone vers PC**
-1. Sur le PC, on ouvre Relais : un QR code s'affiche.
+1. Sur le PC, on ouvre XendMe : un QR code s'affiche.
 2. Sur le téléphone, on scanne le QR code avec l'appareil photo : une page s'ouvre.
 3. On touche « Choisir des vidéos », on sélectionne, l'envoi démarre. Une barre de progression par fichier.
-4. Sur le PC, les fichiers arrivent dans un dossier (par défaut `Vidéos\Relais`), avec un bouton « Ouvrir le dossier ».
+4. Sur le PC, les fichiers arrivent dans un dossier (par défaut `Vidéos\XendMe`), avec un bouton « Ouvrir le dossier ».
 
 **PC vers téléphone**
-1. Sur le PC, on glisse un fichier dans la fenêtre de Relais (ou bouton « Ajouter »).
+1. Sur le PC, on glisse un fichier dans la fenêtre de XendMe (ou bouton « Ajouter »).
 2. Le téléphone, déjà connecté par le QR code, voit le fichier apparaître dans sa page avec un bouton « Télécharger ».
 3. Sur iPhone, la page explique en une ligne comment l'enregistrer dans Photos (Fichiers > Partager > Enregistrer la
    vidéo). Sur Android, il va dans Téléchargements.
@@ -40,7 +40,7 @@ Roger après l'annonce de Motivy.
 Les échanges passent en HTTP, pas en HTTPS : un certificat auto-signé déclenche sur iPhone un avertissement que
 l'utilisateur ne sait pas franchir, ce qui casserait les « deux clics ». Conséquence, relevée par l'audit du
 11/12/2026 : sur un Wi-Fi ouvert ou partagé, un appareil qui écoute le réseau peut lire le code de session et les
-fichiers. Relais le dit dans l'aide de la page du PC (« Wi-Fi de confiance »). Piste de la version 2 : HTTPS avec un
+fichiers. XendMe le dit dans l'aide de la page du PC (« Wi-Fi de confiance »). Piste de la version 2 : HTTPS avec un
 certificat dont l'empreinte est épinglée dans le QR code, ou chiffrement de bout en bout par WebRTC.
 
 ## Hors du périmètre de la version 1
@@ -51,7 +51,7 @@ Comptes, historique dans le cloud, transfert à travers Internet, application mo
 
 - Pas le même réseau : connexion WebRTC de pair à pair avec un petit serveur de signalisation.
 - App mobile Flutter si iOS bloque un besoin (envoi en arrière-plan, accès direct à la photothèque).
-- Intégration à Motivy : Relais devient le récepteur par défaut de Motivy.
+- Intégration à Motivy : XendMe devient le récepteur par défaut de Motivy.
 
 ## Distribution
 

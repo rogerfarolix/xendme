@@ -44,18 +44,18 @@ jobs:
         run: |
           mkdir -p dist
           drapeaux="-s -w -X main.version=$VERSION"
-          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$drapeaux" -o dist/relais-windows-amd64.exe ./cmd/relais
-          GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags "$drapeaux" -o dist/relais-linux-amd64 ./cmd/relais
-          GOOS=linux   GOARCH=arm64 go build -trimpath -ldflags "$drapeaux" -o dist/relais-linux-arm64 ./cmd/relais
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$drapeaux" -o dist/xendme-windows-amd64.exe ./cmd/xendme
+          GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags "$drapeaux" -o dist/xendme-linux-amd64 ./cmd/xendme
+          GOOS=linux   GOARCH=arm64 go build -trimpath -ldflags "$drapeaux" -o dist/xendme-linux-arm64 ./cmd/xendme
       - name: Paquets .deb
         run: |
-          packaging/linux/construire-deb.sh "${{ steps.v.outputs.version }}" amd64 dist/relais-linux-amd64 dist
-          packaging/linux/construire-deb.sh "${{ steps.v.outputs.version }}" arm64 dist/relais-linux-arm64 dist
+          packaging/linux/construire-deb.sh "${{ steps.v.outputs.version }}" amd64 dist/xendme-linux-amd64 dist
+          packaging/linux/construire-deb.sh "${{ steps.v.outputs.version }}" arm64 dist/xendme-linux-arm64 dist
       - name: Empreintes
         run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: relais-${{ steps.v.outputs.version }}
+          name: xendme-${{ steps.v.outputs.version }}
           path: dist/*
 
   release:
@@ -73,4 +73,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         # Brouillon seulement : la publication reste un geste manuel sur GitHub.
-        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --draft --title "Relais $GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --draft --title "XendMe $GITHUB_REF_NAME" --generate-notes

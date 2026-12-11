@@ -15,8 +15,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"relais/internal/fichiers"
-	"relais/internal/session"
+	"github.com/rogerfarolix/xendme/internal/fichiers"
+	"github.com/rogerfarolix/xendme/internal/session"
 )
 
 // Envoi par morceaux, du téléphone vers le PC :

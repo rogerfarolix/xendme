@@ -1,4 +1,4 @@
-module relais
+module github.com/rogerfarolix/xendme
 
 go 1.27.4
 

@@ -2,6 +2,9 @@
 
 Cocher chaque jalon une fois vérifié pour de vrai, avec une ligne « Vérifié : ... ».
 
+Le projet s'appelait « Relais » pendant les jalons 1 à 7 ; il est renommé **XendMe** le 11/12/2026 (décision de
+Roger). Les comptes rendus ci-dessous gardent l'ancien nom.
+
 - [x] **1. Socle Go** : module Go, serveur HTTP sur l'IP locale, code de session aléatoire, QR code affiché dans une
   page locale du PC, page téléphone minimale. Port du récepteur de Motivy (`recevoir.py`). Tests de base.
   Vérifié le 11/12/2026 : `go test ./...` vert (codes, noms assainis, refus .exe et `..`, page PC refusée sous un autre

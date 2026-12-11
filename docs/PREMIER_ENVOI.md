@@ -1,16 +1,16 @@
-# Premier envoi avec Relais
+# Premier envoi avec XendMe
 
 Compte deux minutes la première fois, dix secondes ensuite.
 
-## 1. Lancer Relais sur le PC
+## 1. Lancer XendMe sur le PC
 
-- **Windows** : double-clique sur `relais-windows-amd64.exe`.
+- **Windows** : double-clique sur `xendme-windows-amd64.exe`.
   - Si Windows affiche « Windows a protégé votre ordinateur » : « Informations complémentaires », puis
-    « Exécuter quand même ». Ce message apparaît parce que Relais n'est pas signé par un éditeur payant.
+    « Exécuter quand même ». Ce message apparaît parce que XendMe n'est pas signé par un éditeur payant.
   - Si le pare-feu demande l'accès au réseau : coche **Réseaux privés** et autorise.
-- **Linux** : lance « Relais » depuis le menu des applications (paquet .deb) ou `./relais-linux-amd64`.
+- **Linux** : lance « XendMe » depuis le menu des applications (paquet .deb) ou `./xendme-linux-amd64`.
 
-Une fenêtre noire s'ouvre (laisse-la ouverte : la fermer arrête Relais) et ton navigateur affiche la page de Relais
+Une fenêtre noire s'ouvre (laisse-la ouverte : la fermer arrête XendMe) et ton navigateur affiche la page de XendMe
 avec un QR code.
 
 ## 2. Scanner le QR code
@@ -29,13 +29,13 @@ les vérifications à faire.
 2. Sur iPhone, si iOS propose une taille ou un format, choisis « Taille réelle » ou « Actuel » : c'est ce qui
    garde la qualité d'origine.
 3. L'envoi démarre tout seul, avec une barre par fichier. Garde l'écran allumé.
-4. Sur le PC, les fichiers arrivent dans `Vidéos\Relais`. Le bouton **Ouvrir le dossier** l'ouvre.
+4. Sur le PC, les fichiers arrivent dans `Vidéos\XendMe`. Le bouton **Ouvrir le dossier** l'ouvre.
 
 Si le Wi-Fi coupe, la page affiche « Connexion perdue, reprise automatique... » et repart d'elle-même là où elle
 s'était arrêtée.
 
 Pour recevoir ailleurs (un disque de montage, par exemple) : **Changer**, puis le chemin complet, comme
-`D:\Montage`. Relais s'en souvient.
+`D:\Montage`. XendMe s'en souvient.
 
 ## 4. Envoyer un fichier du PC vers le téléphone
 
@@ -46,5 +46,5 @@ Pour recevoir ailleurs (un disque de montage, par exemple) : **Changer**, puis l
 
 ## 5. Terminer
 
-Ferme la fenêtre noire de Relais. Le lien du QR code ne marche plus, les fichiers déposés pour le téléphone sont
+Ferme la fenêtre noire de XendMe. Le lien du QR code ne marche plus, les fichiers déposés pour le téléphone sont
 effacés du PC. Les fichiers reçus restent dans ton dossier.

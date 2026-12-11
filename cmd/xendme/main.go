@@ -1,4 +1,4 @@
-// Relais : envoyer des vidéos du téléphone au PC (et l'inverse) par le Wi-Fi local, sans compte.
+// XendMe : envoyer des vidéos du téléphone au PC (et l'inverse) par le Wi-Fi local, sans compte.
 package main
 
 import (
@@ -17,24 +17,24 @@ import (
 	"syscall"
 	"time"
 
-	"relais/internal/fichiers"
-	"relais/internal/reglages"
-	"relais/internal/reseau"
-	"relais/internal/serveur"
+	"github.com/rogerfarolix/xendme/internal/fichiers"
+	"github.com/rogerfarolix/xendme/internal/reglages"
+	"github.com/rogerfarolix/xendme/internal/reseau"
+	"github.com/rogerfarolix/xendme/internal/serveur"
 )
 
 // version est fixée à la compilation (-ldflags "-X main.version=1.0.0").
 var version = "dev"
 
 func main() {
-	dossier := flag.String("dossier", "", "dossier où arrivent les fichiers (Vidéos\\Relais par défaut)")
+	dossier := flag.String("dossier", "", "dossier où arrivent les fichiers (Vidéos\\XendMe par défaut)")
 	port := flag.Int("port", 8790, "port pour le téléphone (un autre est choisi s'il est pris)")
 	ipForcee := flag.String("ip", "", "adresse IP locale à utiliser (détectée sinon)")
 	sansNav := flag.Bool("sans-navigateur", false, "ne pas ouvrir la page du PC")
 	afficherVersion := flag.Bool("version", false, "afficher la version et quitter")
 	flag.Parse()
 	if *afficherVersion {
-		fmt.Println("Relais", version)
+		fmt.Println("XendMe", version)
 		return
 	}
 	log.SetFlags(log.Ltime)
@@ -42,7 +42,7 @@ func main() {
 	var ip net.IP
 	if *ipForcee != "" {
 		ip = net.ParseIP(*ipForcee).To4()
-		// Jamais 0.0.0.0 ni une adresse publique : Relais ne doit être joignable que du réseau local.
+		// Jamais 0.0.0.0 ni une adresse publique : XendMe ne doit être joignable que du réseau local.
 		if ip == nil || !(reseau.Privee(ip) || ip.IsLoopback()) {
 			fatal(fmt.Errorf("adresse %q refusée : donne une adresse IPv4 du réseau local (192.168..., 10..., 172.16-31...)", *ipForcee))
 		}
@@ -99,7 +99,7 @@ func main() {
 	go servir(srvTel, lTel)
 	go servir(srvPC, lPC)
 
-	fmt.Println("Relais", version, "est prêt.")
+	fmt.Println("XendMe", version, "est prêt.")
 	fmt.Println("  Page du PC   :", urlPC)
 	fmt.Println("  Téléphone    :", urlTel)
 	fmt.Println("  Dossier      :", *dossier)
@@ -144,7 +144,7 @@ func ouvrir(url string) {
 }
 
 func fatal(err error) {
-	fmt.Fprintln(os.Stderr, "Relais n'a pas pu démarrer :", err)
+	fmt.Fprintln(os.Stderr, "XendMe n'a pas pu démarrer :", err)
 	if runtime.GOOS == "windows" {
 		fmt.Fprintln(os.Stderr, "Appuie sur Entrée pour fermer.")
 		fmt.Scanln()

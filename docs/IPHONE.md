@@ -1,4 +1,4 @@
-# Relais sur iPhone : consignes et vérification
+# XendMe sur iPhone : consignes et vérification
 
 ## Ce qui est prouvé en émulation (11/12/2026)
 
@@ -10,7 +10,7 @@ reprise automatique, empreinte SHA-256 identique avant et après, aucune erreur 
 |---|---|---|
 | ![](captures/iphone-accueil.png) | ![](captures/iphone-coupure.png) | ![](captures/iphone-recu.png) |
 
-| Fichiers venant du PC | Relais relancé sur le PC | PC injoignable |
+| Fichiers venant du PC | XendMe relancé sur le PC | PC injoignable |
 |---|---|---|
 | ![](captures/iphone-du-pc.png) | ![](captures/iphone-session-expiree.png) | ![](captures/iphone-pc-injoignable.png) |
 
@@ -31,7 +31,7 @@ captures, après le test ci-dessous.
 
 ## Test sur un vrai iPhone (à faire par Roger)
 
-Préparer : sur le PC, lancer `dist\relais.exe` (si Windows demande l'accès au réseau pour Relais, autoriser les
+Préparer : sur le PC, lancer `dist\xendme.exe` (si Windows demande l'accès au réseau pour XendMe, autoriser les
 **réseaux privés**). iPhone sur le même Wi-Fi.
 
 - [ ] Le QR code scanné avec l'appareil photo ouvre la page « Envoyer vers le PC » dans Safari.

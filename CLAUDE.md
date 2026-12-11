@@ -1,4 +1,4 @@
-# Relais : envoyer une vidéo du téléphone au PC (et l'inverse), en deux clics, sans compte
+# XendMe : envoyer une vidéo du téléphone au PC (et l'inverse), en deux clics, sans compte
 
 À lire en entier avant toute action. Tout ce qu'il faut pour mener le projet de A à Z est ici et dans `docs/`.
 
@@ -13,12 +13,20 @@ Tu mènes le projet seul, jalon par jalon (`docs/PLAN.md`), sans redemander ce q
    un vrai téléphone que tu ne peux pas faire, ou une action publique (publier une release, un site, un message).
 5. À chaque arrêt : un résumé court en français de ce qui est fait, de ce qui est vérifié et de ce qu'il doit faire.
 
+## Décidé par Roger le 11/12/2026
+
+- Nom définitif : **XendMe** (le dossier local s'appelle encore `relais`, c'était le nom de travail).
+- Licence : Apache 2.0. Dépôt public : `github.com/rogerfarolix/xendme`.
+- Landing page : `https://xendme.nealix.org`, fichiers statiques dans `site/` (générés par
+  `python site/construire.py` à partir des textes français et anglais). Détails du serveur et commande de
+  déploiement : `CLAUDE.local.md` (non publié, le dépôt est public).
+
 Décisions réservées à Roger (demande avant) : le nom définitif et le domaine, publier une version ou un site,
 dépenser de l'argent (certificat de signature de code, nom de domaine, serveur), ajouter un serveur sur Internet.
 
 ## Le produit en une phrase
 
-On lance Relais sur son PC (Windows ou Linux), on scanne le QR code avec son iPhone ou son Android, et on envoie ou
+On lance XendMe sur son PC (Windows ou Linux), on scanne le QR code avec son iPhone ou son Android, et on envoie ou
 on reçoit des vidéos et des photos **en qualité d'origine**, par le Wi-Fi local, **sans compte, sans application à
 installer sur le téléphone** (le téléphone utilise son navigateur), en deux ou trois gestes.
 
@@ -38,7 +46,7 @@ installer sur le téléphone** (le téléphone utilise son navigateur), en deux 
   d'origine conservés. Côté iPhone, la page explique de choisir « Taille réelle » / les options « Plus compatible » à
   désactiver (sinon iOS convertit HEVC en H.264 et réduit la qualité) : à documenter avec captures dans le jalon 3.
 - **Sécurité minimale obligatoire** : un code de session aléatoire dans l'URL du QR code (comparé en temps constant),
-  le serveur n'écoute que sur l'adresse du réseau local, la session expire quand on ferme Relais, chemins de fichiers
+  le serveur n'écoute que sur l'adresse du réseau local, la session expire quand on ferme XendMe, chemins de fichiers
   assainis (pas de `..`, pas de nom absolu), taille et types limités, aucune exécution de fichier reçu.
 - **Langue** : interface en français d'abord, anglais ensuite (fichiers de traduction dès le départ).
 - **Licence** : open source Apache 2.0, comme Motivy (à confirmer par Roger au moment de publier).
