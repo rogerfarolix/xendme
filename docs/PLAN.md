@@ -17,8 +17,14 @@ Cocher chaque jalon une fois vérifié pour de vrai, avec une ligne « Vérifié
   puis iPhone 15, réseau du téléphone coupé 5 s à 30 %, reprise automatique, SHA-256 identique (8cacc7a8...17b6) ;
   mémoire de Relais entre 16,2 et 16,8 Mo pendant l'envoi (60 mesures) ; date de modification identique à la
   milliseconde ; changement de dossier par la page du PC (chemin relatif refusé) et enregistrement dans les réglages.
-- [ ] **3. Parcours iPhone** : test Playwright en émulation iPhone, consignes « Taille réelle » / « Plus compatible » avec
+- [x] **3. Parcours iPhone** : test Playwright en émulation iPhone, consignes « Taille réelle » / « Plus compatible » avec
   captures, liste de vérification à faire par Roger sur un vrai iPhone.
+  Vérifié le 11/12/2026 : `e2e/parcours.js` avec le moteur WebKit (celui de Safari) en émulation iPhone 15, SE et
+  15 Pro Max, et Chromium en Pixel 7 et Galaxy S9+ : 300 Mo et 2 Go, coupure de 5 s, SHA-256 identique partout,
+  aucune erreur de console. WebKit a révélé une corruption (chaque morceau remplacé par le premier) : corrigée
+  (morceau lu en mémoire) et rendue impossible à manquer (CRC-32 par morceau vérifié par le PC, test Go dédié).
+  Consigne et liste de vérification dans `docs/IPHONE.md`. **Reste : Roger passe la liste sur un vrai iPhone**
+  (libellés exacts d'iOS et captures réelles à reporter dans la consigne).
 - [ ] **4. PC vers téléphone** : glisser-déposer sur le PC, liste des fichiers sur la page du téléphone, téléchargement
   avec reprise, consigne d'enregistrement dans Photos. Vérifier : SHA-256 identique après téléchargement.
 - [ ] **5. Interface soignée** : page PC et page téléphone finales (sobres, Inter, gros boutons), français et anglais,

@@ -2,7 +2,7 @@
   "tel.titre": "Envoyer vers le PC",
   "tel.intro": "Choisis tes vidéos ou tes photos. Garde l'écran allumé pendant l'envoi.",
   "tel.choisir": "Choisir des vidéos",
-  "tel.ios": "Sur iPhone, touche « Options » en haut de la sélection et choisis « Actuel » pour garder la qualité d'origine.",
+  "tel.ios": "Sur iPhone, si iOS te propose une taille ou un format, choisis « Taille réelle » ou « Actuel » pour garder la qualité d'origine.",
   "tel.recu": "Reçu sur le PC : {nom}",
   "tel.echec": "Échec : {raison}",
   "tel.perdu": "Connexion perdue",
@@ -25,5 +25,6 @@
   "pc.changer": "Changer",
   "pc.ouvrir": "Ouvrir le dossier",
   "pc.enregistrer": "Enregistrer",
-  "pc.dossierko": "Ce dossier ne convient pas : donne un chemin complet, par exemple D:\\Montage."
+  "pc.dossierko": "Ce dossier ne convient pas : donne un chemin complet, par exemple D:\\Montage.",
+  "err.abime": "le fichier arrive abîmé, réessaie"
 }

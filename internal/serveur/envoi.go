@@ -3,6 +3,8 @@ package serveur
 import (
 	"encoding/json"
 	"fmt"
+	"hash"
+	"hash/crc32"
 	"io"
 	"log"
 	"net/http"
@@ -21,10 +23,11 @@ import (
 //
 //	POST /api/envois        {nom, taille, modifie} -> {id, recu}   (reprend un envoi inachevé du même fichier)
 //	GET  /api/envois/{id}   -> {recu, taille, fini, nom}
-//	PUT  /api/envois/{id}?debut=N   corps = octets N à N+len ; refusé (409) si N n'est pas ce qui est déjà reçu.
+//	PUT  /api/envois/{id}?debut=N&crc=X   corps = octets N à N+len ; refusé (409) si N n'est pas ce qui est
+//	                                     déjà reçu, (422) si le CRC-32 du morceau ne correspond pas.
 //
-// Chaque morceau est écrit en flux à la suite du fichier partiel. Si la connexion coupe au milieu,
-// ce qui est arrivé reste écrit : le téléphone redemande où on en est et repart de là.
+// Chaque morceau est écrit en flux à la suite du fichier partiel. S'il arrive coupé ou abîmé, il est retiré
+// du fichier : le téléphone redemande où on en est et renvoie ce morceau depuis son début.
 
 const (
 	morceauMax     = 64 << 20 // taille maximale d'un morceau accepté
@@ -131,10 +134,11 @@ func (s *Serveur) morceau(w http.ResponseWriter, r *http.Request) {
 	defer e.ecriture.Unlock()
 
 	debut, err := strconv.ParseInt(r.URL.Query().Get("debut"), 10, 64)
+	crcAttendu, errCRC := strconv.ParseUint(r.URL.Query().Get("crc"), 16, 32)
 	n := r.ContentLength
 	recu := e.recuLu()
 	switch {
-	case err != nil || n <= 0 || n > morceauMax || debut+n > e.taille:
+	case err != nil || errCRC != nil || n <= 0 || n > morceauMax || debut+n > e.taille:
 		repondreErreur(w, http.StatusBadRequest, "morceau refusé")
 		return
 	case debut != recu:
@@ -147,19 +151,28 @@ func (s *Serveur) morceau(w http.ResponseWriter, r *http.Request) {
 		repondreErreur(w, http.StatusGone, "envoi expiré")
 		return
 	}
+	h := crc32.NewIEEE()
 	if _, err = f.Seek(recu, io.SeekStart); err == nil {
-		// compteur : chaque octet écrit est compté aussitôt, même si la connexion coupe ensuite.
-		_, err = io.CopyBuffer(&compteur{f: f, e: e}, http.MaxBytesReader(w, r.Body, n), make([]byte, 1<<20))
+		// compteur : la progression avance pendant l'écriture, pour la barre du PC.
+		_, err = io.CopyBuffer(&compteur{f: f, e: e, h: h}, http.MaxBytesReader(w, r.Body, n), make([]byte, 1<<20))
+	}
+	abime := err == nil && h.Sum32() != uint32(crcAttendu)
+	if err != nil || abime {
+		// Morceau coupé ou abîmé : on le retire, le fichier reste exactement les octets vérifiés.
+		f.Truncate(debut)
+		e.recu.Store(debut)
 	}
 	if errClose := f.Close(); err == nil {
 		err = errClose
 	}
-	if err != nil {
-		if disquePlein(err) {
-			repondreErreur(w, http.StatusInsufficientStorage, "disque plein")
-			return
-		}
-		// Coupure ou corps incomplet : ce qui est écrit est gardé, le téléphone reprendra.
+	switch {
+	case abime:
+		repondreErreur(w, http.StatusUnprocessableEntity, "morceau abîmé en route")
+		return
+	case err != nil && disquePlein(err):
+		repondreErreur(w, http.StatusInsufficientStorage, "disque plein")
+		return
+	case err != nil:
 		repondreJSON(w, http.StatusBadRequest, map[string]any{"erreur": "morceau incomplet", "recu": e.recuLu()})
 		return
 	}
@@ -198,10 +211,12 @@ func (s *Serveur) terminer(e *envoi) (string, error) {
 type compteur struct {
 	f *os.File
 	e *envoi
+	h hash.Hash32
 }
 
 func (c *compteur) Write(p []byte) (int, error) {
 	n, err := c.f.Write(p)
+	c.h.Write(p[:n])
 	c.e.recu.Add(int64(n))
 	return n, err
 }

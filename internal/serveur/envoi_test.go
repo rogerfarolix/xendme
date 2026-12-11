@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"hash/crc32"
 	"io"
 	"net"
 	"net/http"
@@ -41,7 +42,7 @@ func (c client) creer(nom string, taille int64, modifie int64) (int, map[string]
 }
 
 func (c client) morceau(id string, debut int64, b []byte) (int, map[string]any) {
-	return c.appel("PUT", fmt.Sprintf("api/envois/%s?debut=%d", id, debut), bytes.NewReader(b))
+	return c.appel("PUT", fmt.Sprintf("api/envois/%s?debut=%d&crc=%x", id, debut, crc32.ChecksumIEEE(b)), bytes.NewReader(b))
 }
 
 func aleatoire(n int) []byte {
@@ -102,26 +103,27 @@ func TestRepriseApresCoupure(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	fmt.Fprintf(conn, "PUT /%s/api/envois/%s?debut=0 HTTP/1.1\r\nHost: x\r\nContent-Length: %d\r\n\r\n", s.CodeTelephone(), id, len(corps))
+	fmt.Fprintf(conn, "PUT /%s/api/envois/%s?debut=0&crc=%x HTTP/1.1\r\nHost: x\r\nContent-Length: %d\r\n\r\n",
+		s.CodeTelephone(), id, crc32.ChecksumIEEE(corps), len(corps))
 	conn.Write(corps[:1<<20])
 	time.Sleep(200 * time.Millisecond)
 	conn.Close()
 
-	// Le téléphone revient : même fichier, même identifiant, et on sait où reprendre.
-	var recu int64
-	for i := 0; i < 50; i++ {
-		_, rep = c.creer("coupure.mp4", int64(len(corps)), 1)
-		if rep["id"] != id {
-			t.Fatalf("reprise : nouvel identifiant %v", rep["id"])
-		}
-		if recu = int64(rep["recu"].(float64)); recu == 1<<20 {
-			break
-		}
-		time.Sleep(20 * time.Millisecond)
+	// Le téléphone revient : même fichier, même identifiant. Le morceau coupé a été retiré :
+	// on reprend à 0 Mo, pas à 1 Mo, car ce bout n'a pas pu être vérifié.
+	time.Sleep(300 * time.Millisecond)
+	_, rep = c.creer("coupure.mp4", int64(len(corps)), 1)
+	if rep["id"] != id {
+		t.Fatalf("reprise : nouvel identifiant %v", rep["id"])
 	}
-	if recu != 1<<20 {
-		t.Fatalf("reçu après coupure %d, attendu %d", recu, 1<<20)
+	if recu := int64(rep["recu"].(float64)); recu != 0 {
+		t.Fatalf("reçu après coupure %d, attendu 0", recu)
 	}
+	// Premier morceau complet, puis la suite.
+	if code, rep := c.morceau(id, 0, corps[:1<<20]); code != 200 {
+		t.Fatalf("premier morceau : %d %v", code, rep)
+	}
+	recu := int64(1 << 20)
 	// Mauvaise position : refusée, avec la bonne position en retour.
 	if code, rep := c.morceau(id, 0, corps[:10]); code != 409 || int64(rep["recu"].(float64)) != recu {
 		t.Fatalf("position fausse : %d %v", code, rep)
@@ -135,6 +137,31 @@ func TestRepriseApresCoupure(t *testing.T) {
 	}
 	if code, rep := c.appel("GET", "api/envois/"+id, nil); code != 200 || rep["fini"] != true {
 		t.Fatalf("état final %d %v", code, rep)
+	}
+}
+
+func TestMorceauAbimeRefuseEtRetire(t *testing.T) {
+	s, ts, d := nouveauTest(t)
+	c := client{t, ts.URL + "/" + s.CodeTelephone() + "/"}
+	corps := aleatoire(2 << 20)
+	_, rep := c.creer("abime.mp4", int64(len(corps)), 1)
+	id := rep["id"].(string)
+	c.morceau(id, 0, corps[:1<<20])
+	// Un morceau dont le contenu ne correspond pas au CRC annoncé (ce qu'a montré WebKit : un autre morceau envoyé).
+	url := fmt.Sprintf("api/envois/%s?debut=%d&crc=%x", id, 1<<20, crc32.ChecksumIEEE(corps[1<<20:]))
+	if code, _ := c.appel("PUT", url, bytes.NewReader(corps[:1<<20])); code != 422 {
+		t.Fatalf("morceau abîmé : %d", code)
+	}
+	if _, rep := c.appel("GET", "api/envois/"+id, nil); int64(rep["recu"].(float64)) != 1<<20 {
+		t.Fatalf("le morceau abîmé doit être retiré : %v", rep)
+	}
+	if code, _ := c.appel("PUT", fmt.Sprintf("api/envois/%s?debut=0", id), bytes.NewReader([]byte("x"))); code != 400 {
+		t.Fatalf("sans CRC : %d", code)
+	}
+	c.morceau(id, 1<<20, corps[1<<20:])
+	b, _ := os.ReadFile(filepath.Join(d, "abime.mp4"))
+	if sha256.Sum256(b) != sha256.Sum256(corps) {
+		t.Fatal("empreinte différente")
 	}
 }
 

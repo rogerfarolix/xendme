@@ -2,7 +2,7 @@
   "tel.titre": "Send to your PC",
   "tel.intro": "Pick your videos or photos. Keep the screen on while sending.",
   "tel.choisir": "Choose videos",
-  "tel.ios": "On iPhone, tap \"Options\" at the top of the picker and choose \"Current\" to keep the original quality.",
+  "tel.ios": "On iPhone, if iOS offers a size or format, choose \"Actual Size\" or \"Current\" to keep the original quality.",
   "tel.recu": "Received on the PC: {nom}",
   "tel.echec": "Failed: {raison}",
   "tel.perdu": "Connection lost",
@@ -25,5 +25,6 @@
   "pc.changer": "Change",
   "pc.ouvrir": "Open folder",
   "pc.enregistrer": "Save",
-  "pc.dossierko": "This folder won't work: enter a full path, for example D:\\Editing."
+  "pc.dossierko": "This folder won't work: enter a full path, for example D:\\Editing.",
+  "err.abime": "the file arrives damaged, try again"
 }
