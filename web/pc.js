@@ -42,7 +42,16 @@ async function rafraichir() {
     vus = e.totalRecus;
     recus.replaceChildren();
     if (!vus) recus.append(vide(t('pc.aucun')));
-    for (const f of [...e.recus].reverse()) recus.append(carte(f.nom, taille(f.taille) + ' · ' + heure(f.quand)));
+    for (const f of [...e.recus].reverse()) {
+      const d = carte(f.nom, taille(f.taille) + ' · ' + heure(f.quand));
+      if (f.verifie) {
+        const v = document.createElement('div');
+        v.className = 'etat ' + (f.verifie === 'identique' ? 'ok' : 'ko');
+        v.textContent = t(f.verifie === 'identique' ? 'pc.identique' : 'pc.different');
+        d.append(v);
+      }
+      recus.append(d);
+    }
   }
 
   const sig = e.partages.map(p => p.id).join(',');

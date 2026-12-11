@@ -51,26 +51,53 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
 
 async function envoyer(f, l) {
   let id, recu = 0, essais = 0, abimes = 0;
+  // Empreinte SHA-256 du fichier, calculée pendant l'envoi : hache = octets déjà passés dans le calcul.
+  const empreinte = new Sha256();
+  let hache = 0;
   const afficher = n => l.avancer(n);
+  const finir = r => {
+    if (r.verifie === 'identique') l.etat(t('tel.identique', { nom: r.nom }), 'ok');
+    else if (r.verifie === 'different') l.etat(t('tel.different', { nom: r.nom }), 'ko');
+    else l.etat(t('tel.recu', { nom: r.nom }), 'ok');
+  };
+  // rattraper fait passer dans le calcul les octets [hache, jusqua) lus sur le téléphone (après une reprise).
+  async function rattraper(jusqua) {
+    if (hache >= jusqua) return;
+    l.etat(t('tel.verification'));
+    while (hache < jusqua) {
+      const fin = Math.min(hache + MORCEAU, jusqua);
+      empreinte.update(new Uint8Array(await f.slice(hache, fin).arrayBuffer()));
+      hache = fin;
+    }
+  }
   for (;;) {
     try {
       if (!id) {
         const r = await requete('POST', 'api/envois', JSON.stringify({ nom: f.name, taille: f.size, modifie: f.lastModified }));
         id = r.id; recu = r.recu;
       }
-      l.etat(t('tel.envoi'));
       while (recu < f.size) {
+        await rattraper(recu);
+        l.etat(t('tel.envoi'));
         const fin = Math.min(recu + MORCEAU, f.size);
         const depart = recu;
         // La tranche est lue en mémoire avant l'envoi : certains moteurs envoient mal un Blob découpé.
         const octets = new Uint8Array(await f.slice(recu, fin).arrayBuffer());
-        const url = 'api/envois/' + id + '?debut=' + recu + '&crc=' + crc32(octets);
+        let url = 'api/envois/' + id + '?debut=' + recu + '&crc=' + crc32(octets);
+        const dernier = fin === f.size;
+        if (dernier) {
+          if (hache === depart) { empreinte.update(octets); hache = fin; }
+          url += '&empreinte=' + empreinte.hex();
+        }
         // Envoyés sous forme de Blob construit sur ces mêmes octets : bien plus rapide qu'un tableau sous Chrome.
-        const r = await requete('PUT', url, new Blob([octets]), n => afficher(depart + n));
+        const envoi = requete('PUT', url, new Blob([octets]), n => afficher(depart + n));
+        // Pendant que le morceau part sur le Wi-Fi, on le passe dans le calcul de l'empreinte.
+        if (!dernier && hache === depart) { empreinte.update(octets); hache = fin; }
+        const r = await envoi;
         recu = r.recu;
         essais = 0;
         afficher(recu);
-        if (r.fini) { l.etat(t('tel.recu', { nom: r.nom }), 'ok'); return; }
+        if (r.fini) { finir(r); return; }
       }
     } catch (e) {
       if (e.statut === 404) { l.etat(t('tel.expire'), 'ko'); bandeau(t('tel.expire')); return; }
@@ -85,7 +112,7 @@ async function envoyer(f, l) {
       await pause(Math.min(1000 * essais, 5000));
       if (id) {
         try { const r = await requete('GET', 'api/envois/' + id); recu = r.recu; afficher(recu);
-          if (r.fini) { l.etat(t('tel.recu', { nom: r.nom }), 'ok'); return; }
+          if (r.fini) { finir(r); return; }
         } catch (e2) { if (e2.statut === 404) { l.etat(t('tel.expire'), 'ko'); bandeau(t('tel.expire')); return; } }
       }
     }

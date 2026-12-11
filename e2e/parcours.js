@@ -1,6 +1,7 @@
 // Parcours de bout en bout : un téléphone émulé envoie un fichier, on vérifie l'empreinte sur le PC.
 // Usage : NODE_PATH=<node_modules avec playwright> node e2e/parcours.js <url téléphone> <url PC> <fichier> <dossier reçu> <dossier captures> [appareil]
 // MOTEUR=webkit : moteur de Safari au lieu de Chromium (conseillé pour l'iPhone).
+// RECHARGE=1 : recharge la page du téléphone vers 40 % et rechoisit le même fichier (reprise sans état).
 // COUPURE=1 : coupe le réseau du téléphone vers 30 % de l'envoi pendant 5 secondes, puis le rétablit.
 const { chromium, webkit, devices } = require('playwright');
 const crypto = require('crypto');
@@ -26,7 +27,8 @@ function sha256(f) {
   page.on('console', m => {
     // Ignorés : la capture de Playwright sous WebKit injecte une feuille de style que la CSP refuse (vérifié :
     // une capture seule suffit à le provoquer) ; pendant la coupure voulue, les requêtes échouent.
-    if (m.type() === 'error' && !enCapture && !enCoupure) erreurs.push(m.text());
+    if (m.type() === 'error' && !enCapture && !enCoupure &&
+      !(process.env.RECHARGE && m.text().includes('409'))) erreurs.push(m.text()); // RECHARGE : l'ancien envoi tient encore le morceau, le PC renvoie la bonne position (409) et l'envoi continue
   });
   const capture = async nom => { enCapture = true; await page.screenshot({ path: path.join(captures, nom) }); await page.waitForTimeout(100); enCapture = false; };
   await page.goto(urlTel);
@@ -35,6 +37,12 @@ function sha256(f) {
   await capture(`telephone-${nomCapture}-accueil.png`);
   const debut = Date.now();
   await page.setInputFiles('#choix', fichier);
+  if (process.env.RECHARGE) {
+    await page.waitForFunction(() => parseFloat(document.querySelector('.barre i').style.width) > 40, null, { timeout: 10 * 60 * 1000 });
+    await page.reload();
+    await page.waitForSelector('text=Choisir des vidéos');
+    await page.setInputFiles('#choix', fichier);
+  }
   let coupure = null;
   if (process.env.COUPURE) {
     await page.waitForFunction(() => parseFloat(document.querySelector('.barre i').style.width) > 30, null, { timeout: 10 * 60 * 1000 });
@@ -50,7 +58,7 @@ function sha256(f) {
     enCoupure = false;
     coupure = { coupeA: a.toFixed(1) + ' %' };
   }
-  await page.waitForSelector('text=Reçu sur le PC', { timeout: 30 * 60 * 1000 });
+  await page.waitForSelector('text=identique à l\'original', { timeout: 30 * 60 * 1000 });
   const duree = (Date.now() - debut) / 1000;
   await capture(`telephone-${nomCapture}-recu.png`);
   const nomRecu = (await page.textContent('.etat.ok')).replace(/^.*: /, '').trim();
@@ -58,6 +66,7 @@ function sha256(f) {
   const pc = await (await nav.newContext({ locale: 'fr-FR', viewport: { width: 1100, height: 900 } })).newPage();
   await pc.goto(urlPC);
   await pc.waitForSelector(`text=${nomRecu}`);
+  await pc.waitForSelector("text=identique à l'original", { timeout: 60000 });
   await pc.screenshot({ path: path.join(captures, 'pc-recu.png') });
   await nav.close();
 

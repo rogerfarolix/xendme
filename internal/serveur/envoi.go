@@ -1,6 +1,9 @@
 package serveur
 
 import (
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"hash"
@@ -65,6 +68,7 @@ type envoi struct {
 	ecriture                       sync.Mutex   // un seul morceau à la fois
 	fini                           bool         // protégé par Serveur.mu
 	nomFinal                       string       // protégé par Serveur.mu
+	verifie                        string       // protégé par Serveur.mu
 	activite                       atomic.Int64 // dernière écriture ou création (Unix ms)
 }
 
@@ -151,7 +155,7 @@ func (s *Serveur) etatEnvoi(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.mu.Lock()
-	rep := map[string]any{"recu": e.recuLu(), "taille": e.taille, "fini": e.fini, "nom": e.nomFinal}
+	rep := map[string]any{"recu": e.recuLu(), "taille": e.taille, "fini": e.fini, "nom": e.nomFinal, "verifie": e.verifie}
 	s.mu.Unlock()
 	repondreJSON(w, http.StatusOK, rep)
 }
@@ -172,6 +176,15 @@ func (s *Serveur) morceau(w http.ResponseWriter, r *http.Request) {
 	crcAttendu, errCRC := strconv.ParseUint(r.URL.Query().Get("crc"), 16, 32)
 	n := r.ContentLength
 	recu := e.recuLu()
+	// Empreinte SHA-256 du fichier entier, jointe par le téléphone au dernier morceau seulement.
+	var empreinte []byte
+	if texte := r.URL.Query().Get("empreinte"); texte != "" {
+		empreinte, err = hex.DecodeString(texte)
+		if err != nil || len(empreinte) != sha256.Size || debut+n != e.taille {
+			repondreErreur(w, http.StatusBadRequest, "empreinte refusée")
+			return
+		}
+	}
 	switch {
 	case err != nil || errCRC != nil || debut < 0 || n <= 0 || n > morceauMax || debut+n > e.taille:
 		repondreErreur(w, http.StatusBadRequest, "morceau refusé")
@@ -222,17 +235,18 @@ func (s *Serveur) morceau(w http.ResponseWriter, r *http.Request) {
 		repondreJSON(w, http.StatusOK, map[string]any{"recu": e.recuLu()})
 		return
 	}
-	nomFinal, err := s.terminer(e)
+	nomFinal, verifie, err := s.terminer(e, empreinte)
 	if err != nil {
 		log.Println("fin d'envoi :", err)
 		repondreErreur(w, http.StatusInternalServerError, "écriture impossible")
 		return
 	}
-	repondreJSON(w, http.StatusOK, map[string]any{"recu": e.taille, "fini": true, "nom": nomFinal})
+	repondreJSON(w, http.StatusOK, map[string]any{"recu": e.taille, "fini": true, "nom": nomFinal, "verifie": verifie})
 }
 
 // terminer place le fichier complet dans le dossier, sous un nom libre, avec sa date d'origine.
-func (s *Serveur) terminer(e *envoi) (string, error) {
+// Si le téléphone a donné l'empreinte, le fichier écrit est relu et comparé : "identique" ou "different".
+func (s *Serveur) terminer(e *envoi, empreinte []byte) (string, string, error) {
 	dest, err := fichiers.DeplacerUnique(e.partiel, e.dossier, e.nom)
 	if err != nil {
 		// L'envoi ne pourra pas aboutir : on le libère pour qu'il ne bloque pas les suivants.
@@ -241,19 +255,40 @@ func (s *Serveur) terminer(e *envoi) (string, error) {
 		delete(s.envois, e.id)
 		s.mu.Unlock()
 		os.Remove(e.partiel)
-		return "", err
+		return "", "", err
+	}
+	verifie := ""
+	if empreinte != nil {
+		verifie = "different"
+		if calculee, err := empreinteFichier(dest); err == nil && subtle.ConstantTimeCompare(calculee, empreinte) == 1 {
+			verifie = "identique"
+		}
 	}
 	if !e.modifie.IsZero() {
 		os.Chtimes(dest, time.Now(), e.modifie)
 	}
 	nomFinal := filepath.Base(dest)
 	s.mu.Lock()
-	e.fini, e.nomFinal = true, nomFinal
+	e.fini, e.nomFinal, e.verifie = true, nomFinal, verifie
 	delete(s.parCle, e.cle)
-	s.recus = append(s.recus, Recu{Nom: nomFinal, Taille: e.taille, Quand: time.Now()})
+	s.recus = append(s.recus, Recu{Nom: nomFinal, Taille: e.taille, Quand: time.Now(), Verifie: verifie})
 	s.mu.Unlock()
-	log.Printf("reçu : %s (%d Mo)", nomFinal, e.taille>>20)
-	return nomFinal, nil
+	log.Printf("reçu : %s (%d Mo) %s", nomFinal, e.taille>>20, verifie)
+	return nomFinal, verifie, nil
+}
+
+// empreinteFichier calcule le SHA-256 d'un fichier en le lisant en flux.
+func empreinteFichier(chemin string) ([]byte, error) {
+	f, err := os.Open(chemin)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.CopyBuffer(h, f, make([]byte, 1<<20)); err != nil {
+		return nil, err
+	}
+	return h.Sum(nil), nil
 }
 
 type compteur struct {

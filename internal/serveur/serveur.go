@@ -35,6 +35,8 @@ type Recu struct {
 	Nom    string    `json:"nom"`
 	Taille int64     `json:"taille"`
 	Quand  time.Time `json:"quand"`
+	// Verifie : "identique" ou "different" si le téléphone a donné l'empreinte SHA-256, "" sinon.
+	Verifie string `json:"verifie"`
 }
 
 // Serveur porte l'état d'une session XendMe. Tout est en mémoire : fermer XendMe efface tout.

@@ -44,5 +44,10 @@
   "pc.libre": "{taille} libres sur ce disque",
   "pc.peuDePlace": "Plus que {taille} libres sur ce disque : libère de la place ou choisis un autre dossier.",
   "pc.aucunPartage": "Le fichier ajouté apparaît sur le téléphone avec un bouton Télécharger.",
-  "pc.aide4": "Utilise XendMe sur un Wi-Fi de confiance (maison, bureau). Sur un Wi-Fi public, un voisin de réseau pourrait voir les fichiers qui passent."
+  "pc.aide4": "Utilise XendMe sur un Wi-Fi de confiance (maison, bureau). Sur un Wi-Fi public, un voisin de réseau pourrait voir les fichiers qui passent.",
+  "tel.identique": "Reçu sur le PC, identique à l'original : {nom}",
+  "tel.different": "Le fichier reçu ({nom}) diffère de l'original. Renvoie-le.",
+  "tel.verification": "Vérification de la partie déjà envoyée",
+  "pc.identique": "identique à l'original",
+  "pc.different": "différent de l'original, à renvoyer"
 }

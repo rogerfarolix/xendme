@@ -44,5 +44,10 @@
   "pc.libre": "{taille} free on this disk",
   "pc.peuDePlace": "Only {taille} free on this disk: free up space or choose another folder.",
   "pc.aucunPartage": "Added files show up on the phone with a Download button.",
-  "pc.aide4": "Use XendMe on a trusted Wi-Fi (home, office). On public Wi-Fi, someone on the same network could see the files going through."
+  "pc.aide4": "Use XendMe on a trusted Wi-Fi (home, office). On public Wi-Fi, someone on the same network could see the files going through.",
+  "tel.identique": "Received on the PC, identical to the original: {nom}",
+  "tel.different": "The received file ({nom}) differs from the original. Send it again.",
+  "tel.verification": "Checking the part already sent",
+  "pc.identique": "identical to the original",
+  "pc.different": "differs from the original, send it again"
 }

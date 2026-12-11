@@ -252,3 +252,103 @@ func TestDossierChangeDepuisLePC(t *testing.T) {
 		t.Fatal("le fichier doit arriver dans le nouveau dossier")
 	}
 }
+
+// envoyerAvecEmpreinte envoie corps en un ou plusieurs morceaux, avec empreinte (hex) sur le dernier.
+func envoyerAvecEmpreinte(t *testing.T, c client, nom string, corps []byte, morceau int, empreinte string) map[string]any {
+	t.Helper()
+	_, rep := c.creer(nom, int64(len(corps)), 1)
+	id := rep["id"].(string)
+	var fin map[string]any
+	for debut := 0; debut < len(corps); debut += morceau {
+		finM := min(debut+morceau, len(corps))
+		url := fmt.Sprintf("api/envois/%s?debut=%d&crc=%x", id, debut, crc32.ChecksumIEEE(corps[debut:finM]))
+		if finM == len(corps) && empreinte != "" {
+			url += "&empreinte=" + empreinte
+		}
+		var code int
+		code, fin = c.appel("PUT", url, bytes.NewReader(corps[debut:finM]))
+		if code != 200 {
+			t.Fatalf("morceau %d : %d %v", debut, code, fin)
+		}
+	}
+	return fin
+}
+
+func hexSha(b []byte) string { s := sha256.Sum256(b); return fmt.Sprintf("%x", s[:]) }
+
+func TestEmpreinteIdentique(t *testing.T) {
+	s, ts, _ := nouveauTest(t)
+	c := client{t, ts.URL + "/" + s.CodeTelephone() + "/"}
+	corps := aleatoire(3<<20 + 5)
+	fin := envoyerAvecEmpreinte(t, c, "verif.mp4", corps, 1<<20, hexSha(corps))
+	if fin["verifie"] != "identique" {
+		t.Fatalf("verdict %v", fin)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.recus[len(s.recus)-1].Verifie != "identique" {
+		t.Fatal("l'état du PC doit montrer le verdict")
+	}
+}
+
+func TestVerdictRedemandeApresReponsePerdue(t *testing.T) {
+	s, ts, _ := nouveauTest(t)
+	c := client{t, ts.URL + "/" + s.CodeTelephone() + "/"}
+	corps := aleatoire(1 << 20)
+	envoyerAvecEmpreinte(t, c, "perdu.mp4", corps, 1<<20, hexSha(corps))
+	s.mu.Lock()
+	var id string
+	for k, e := range s.envois {
+		if e.nom == "perdu.mp4" {
+			id = k
+		}
+	}
+	s.mu.Unlock()
+	if _, rep := c.appel("GET", "api/envois/"+id, nil); rep["verifie"] != "identique" {
+		t.Fatalf("l'état de l'envoi doit redonner le verdict : %v", rep)
+	}
+}
+
+func TestEmpreinteDifferente(t *testing.T) {
+	s, ts, d := nouveauTest(t)
+	c := client{t, ts.URL + "/" + s.CodeTelephone() + "/"}
+	corps := aleatoire(2 << 20)
+	fin := envoyerAvecEmpreinte(t, c, "faux.mp4", corps, 1<<20, hexSha([]byte("autre chose")))
+	if fin["verifie"] != "different" {
+		t.Fatalf("verdict %v", fin)
+	}
+	if _, err := os.Stat(filepath.Join(d, "faux.mp4")); err != nil {
+		t.Fatal("le fichier doit être gardé même si l'empreinte diffère")
+	}
+}
+
+func TestPetitFichierUnSeulMorceau(t *testing.T) {
+	s, ts, _ := nouveauTest(t)
+	c := client{t, ts.URL + "/" + s.CodeTelephone() + "/"}
+	corps := aleatoire(1024)
+	if fin := envoyerAvecEmpreinte(t, c, "petit.jpg", corps, 16<<20, hexSha(corps)); fin["verifie"] != "identique" {
+		t.Fatalf("verdict %v", fin)
+	}
+}
+
+func TestSansEmpreinte(t *testing.T) {
+	s, ts, _ := nouveauTest(t)
+	c := client{t, ts.URL + "/" + s.CodeTelephone() + "/"}
+	if fin := envoyerAvecEmpreinte(t, c, "ancien.mp4", aleatoire(1000), 1<<20, ""); fin["verifie"] != "" {
+		t.Fatalf("sans empreinte, pas de verdict : %v", fin)
+	}
+}
+
+func TestEmpreinteIllisible(t *testing.T) {
+	s, ts, d := nouveauTest(t)
+	c := client{t, ts.URL + "/" + s.CodeTelephone() + "/"}
+	corps := []byte("12345")
+	_, rep := c.creer("illisible.mp4", 5, 1)
+	url := fmt.Sprintf("api/envois/%s?debut=0&crc=%x&empreinte=zz", rep["id"], crc32.ChecksumIEEE(corps))
+	if code, _ := c.appel("PUT", url, bytes.NewReader(corps)); code != 400 {
+		t.Fatalf("empreinte illisible : %d", code)
+	}
+	if _, err := os.Stat(filepath.Join(d, "illisible.mp4")); !os.IsNotExist(err) {
+		t.Fatal("rien ne doit être écrit")
+	}
+}
