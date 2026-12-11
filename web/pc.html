@@ -13,8 +13,20 @@
   <div class="qr"><img src="qr.svg" alt="QR code"></div>
   <div class="url" id="url"></div>
   <p class="note" data-t="pc.reseau"></p>
+
   <h2 data-t="pc.dossier"></h2>
   <div class="chemin" id="dossier"></div>
+  <form id="formDossier" class="formDossier" hidden>
+    <input id="champDossier" type="text" spellcheck="false" autocomplete="off">
+    <button class="petit" type="submit" data-t="pc.enregistrer"></button>
+  </form>
+  <p class="note ko" id="dossierKo" data-t="pc.dossierko" hidden></p>
+  <div class="actions">
+    <button class="petit" id="ouvrir" type="button" data-t="pc.ouvrir"></button>
+    <button class="petit secondaire" id="changer" type="button" data-t="pc.changer"></button>
+  </div>
+
+  <div id="blocEnCours" hidden><h2 data-t="pc.encours"></h2><div id="enCours"></div></div>
   <h2 data-t="pc.recus"></h2>
   <div id="recus"></div>
 </main>

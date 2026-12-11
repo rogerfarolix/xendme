@@ -12,5 +12,18 @@
   "pc.dossier": "Les fichiers arrivent dans",
   "pc.recus": "Reçus",
   "pc.aucun": "Rien pour l'instant.",
-  "pc.ferme": "Relais est fermé. Relance-le pour un nouvel envoi."
+  "pc.ferme": "Relais est fermé. Relance-le pour un nouvel envoi.",
+  "tel.attente": "En attente",
+  "tel.envoi": "Envoi en cours",
+  "tel.reprise": "Connexion perdue, reprise automatique...",
+  "tel.expire": "Relais a été fermé sur le PC. Rescanne le QR code.",
+  "err.taille": "fichier trop gros",
+  "err.type": "seulement des vidéos et des photos",
+  "err.disque": "le disque du PC est plein",
+  "err.trop": "trop d'envois à la fois",
+  "pc.encours": "En cours",
+  "pc.changer": "Changer",
+  "pc.ouvrir": "Ouvrir le dossier",
+  "pc.enregistrer": "Enregistrer",
+  "pc.dossierko": "Ce dossier ne convient pas : donne un chemin complet, par exemple D:\\Montage."
 }

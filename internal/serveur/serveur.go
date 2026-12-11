@@ -4,13 +4,11 @@ package serveur
 
 import (
 	"encoding/json"
-	"errors"
 	"io"
 	"io/fs"
 	"log"
 	"mime"
 	"net/http"
-	"net/url"
 	"os"
 	"path"
 	"path/filepath"
@@ -18,7 +16,6 @@ import (
 	"sync"
 	"time"
 
-	"relais/internal/fichiers"
 	"relais/internal/session"
 	"relais/web"
 )
@@ -27,6 +24,9 @@ import (
 type Config struct {
 	Dossier   string // où arrivent les fichiers
 	TailleMax int64  // taille maximale d'un fichier, en octets
+	// AuChangementDeDossier est appelé quand on choisit un autre dossier depuis la page du PC
+	// (pour l'enregistrer). Peut être nil.
+	AuChangementDeDossier func(string) error
 }
 
 // Recu décrit un fichier arrivé sur le PC.
@@ -43,8 +43,12 @@ type Serveur struct {
 	codePC  string
 	urlTel  string
 
-	mu    sync.Mutex
-	recus []Recu
+	mu       sync.Mutex
+	dossier  string
+	recus    []Recu
+	envois   map[string]*envoi
+	parCle   map[string]*envoi
+	partiels map[string]bool // dossiers d'envois inachevés à effacer en fermant
 }
 
 // Nouveau prépare une session avec deux codes neufs.
@@ -55,12 +59,11 @@ func Nouveau(cfg Config) (*Serveur, error) {
 	if err := os.MkdirAll(cfg.Dossier, 0o755); err != nil {
 		return nil, err
 	}
-	s := &Serveur{cfg: cfg, codeTel: session.Nouveau(), codePC: session.Nouveau()}
-	os.RemoveAll(s.dossierPartiel())
-	if err := os.MkdirAll(s.dossierPartiel(), 0o755); err != nil {
-		return nil, err
+	s := &Serveur{
+		cfg: cfg, codeTel: session.Nouveau(), codePC: session.Nouveau(), dossier: cfg.Dossier,
+		envois: map[string]*envoi{}, parCle: map[string]*envoi{}, partiels: map[string]bool{},
 	}
-	cacher(s.dossierPartiel())
+	os.RemoveAll(dossierPartiel(cfg.Dossier)) // restes d'une session précédente
 	return s, nil
 }
 
@@ -72,15 +75,30 @@ func (s *Serveur) CodePC() string        { return s.codePC }
 func (s *Serveur) DefinirURLTelephone(u string) { s.urlTel = u }
 
 // Fermer efface les envois inachevés.
-func (s *Serveur) Fermer() { os.RemoveAll(s.dossierPartiel()) }
+func (s *Serveur) Fermer() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for d := range s.partiels {
+		os.RemoveAll(d)
+	}
+}
 
-func (s *Serveur) dossierPartiel() string { return filepath.Join(s.cfg.Dossier, ".relais-partiel") }
+// Dossier renvoie le dossier de réception actuel.
+func (s *Serveur) Dossier() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.dossier
+}
+
+func dossierPartiel(dossier string) string { return filepath.Join(dossier, ".relais-partiel") }
 
 // HandlerTelephone sert la page du téléphone sous /<code>/.
 func (s *Serveur) HandlerTelephone() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", fichierWeb("telephone.html"))
-	mux.HandleFunc("PUT /envoi", s.recevoir)
+	mux.HandleFunc("POST /api/envois", s.creerEnvoi)
+	mux.HandleFunc("GET /api/envois/{id}", s.etatEnvoi)
+	mux.HandleFunc("PUT /api/envois/{id}", s.morceau)
 	mux.Handle("GET /", statique())
 	return securiser(s.codeTel, "", mux)
 }
@@ -92,6 +110,8 @@ func (s *Serveur) HandlerPC(hote string) http.Handler {
 	mux.HandleFunc("GET /{$}", fichierWeb("pc.html"))
 	mux.HandleFunc("GET /qr.svg", s.qr)
 	mux.HandleFunc("GET /api/etat", s.etat)
+	mux.HandleFunc("POST /api/dossier", s.changerDossier)
+	mux.HandleFunc("POST /api/ouvrir", s.ouvrirDossier)
 	mux.Handle("GET /", statique())
 	return securiser(s.codePC, hote, mux)
 }
@@ -164,54 +184,62 @@ func (s *Serveur) qr(w http.ResponseWriter, r *http.Request) {
 	io.WriteString(w, svg)
 }
 
+// EnCours décrit un envoi pas encore terminé, pour la barre de progression du PC.
+type EnCours struct {
+	Nom    string `json:"nom"`
+	Recu   int64  `json:"recu"`
+	Taille int64  `json:"taille"`
+}
+
 func (s *Serveur) etat(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	recus := append([]Recu{}, s.recus...)
+	enCours := []EnCours{}
+	for _, e := range s.envois {
+		if !e.fini && e.recuLu() > 0 {
+			enCours = append(enCours, EnCours{Nom: e.nom, Recu: e.recuLu(), Taille: e.taille})
+		}
+	}
+	dossier := s.dossier
 	s.mu.Unlock()
-	repondreJSON(w, http.StatusOK, map[string]any{"url": s.urlTel, "dossier": s.cfg.Dossier, "recus": recus})
+	repondreJSON(w, http.StatusOK, map[string]any{"url": s.urlTel, "dossier": dossier, "recus": recus, "enCours": enCours})
 }
 
-// recevoir accepte un fichier entier envoyé en PUT (en-tête X-Nom), écrit en flux.
-func (s *Serveur) recevoir(w http.ResponseWriter, r *http.Request) {
-	nomBrut, err := urlDecode(r.Header.Get("X-Nom"))
-	if err != nil {
-		repondreErreur(w, http.StatusBadRequest, "nom illisible")
+func (s *Serveur) changerDossier(w http.ResponseWriter, r *http.Request) {
+	var corps struct {
+		Dossier string `json:"dossier"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 8<<10)).Decode(&corps); err != nil {
+		repondreErreur(w, http.StatusBadRequest, "demande illisible")
 		return
 	}
-	nom, err := fichiers.NomSur(nomBrut)
-	if err != nil {
-		repondreErreur(w, http.StatusUnsupportedMediaType, err.Error())
+	d := filepath.Clean(strings.TrimSpace(corps.Dossier))
+	if !filepath.IsAbs(d) {
+		repondreErreur(w, http.StatusBadRequest, "chemin complet attendu")
 		return
 	}
-	n := r.ContentLength
-	if n <= 0 || n > s.cfg.TailleMax {
-		repondreErreur(w, http.StatusRequestEntityTooLarge, "taille refusée")
+	if err := os.MkdirAll(d, 0o755); err != nil {
+		repondreErreur(w, http.StatusBadRequest, "dossier impossible à créer")
 		return
 	}
-	tmp, err := os.CreateTemp(s.dossierPartiel(), "envoi-*.part")
-	if err != nil {
-		repondreErreur(w, http.StatusInternalServerError, "écriture impossible")
-		return
+	if s.cfg.AuChangementDeDossier != nil {
+		if err := s.cfg.AuChangementDeDossier(d); err != nil {
+			log.Println("réglages non enregistrés :", err)
+		}
 	}
-	ecrit, err := io.Copy(tmp, http.MaxBytesReader(w, r.Body, n))
-	tmp.Close()
-	if err != nil || ecrit != n {
-		os.Remove(tmp.Name())
-		repondreErreur(w, http.StatusBadRequest, "envoi incomplet")
-		return
-	}
-	dest, err := fichiers.DeplacerUnique(tmp.Name(), s.cfg.Dossier, nom)
-	if err != nil {
-		os.Remove(tmp.Name())
-		repondreErreur(w, http.StatusInternalServerError, "écriture impossible")
-		return
-	}
-	final := filepath.Base(dest)
 	s.mu.Lock()
-	s.recus = append(s.recus, Recu{Nom: final, Taille: n, Quand: time.Now()})
+	s.dossier = d
 	s.mu.Unlock()
-	log.Printf("reçu : %s (%d Mo)", final, n>>20)
-	repondreJSON(w, http.StatusOK, map[string]any{"nom": final})
+	repondreJSON(w, http.StatusOK, map[string]string{"dossier": d})
+}
+
+// ouvrirDossier ouvre le dossier de réception dans l'explorateur. Jamais un fichier reçu.
+func (s *Serveur) ouvrirDossier(w http.ResponseWriter, r *http.Request) {
+	if err := ouvrirDansExplorateur(s.Dossier()); err != nil {
+		repondreErreur(w, http.StatusInternalServerError, "ouverture impossible")
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func repondreJSON(w http.ResponseWriter, code int, v any) {
@@ -222,11 +250,4 @@ func repondreJSON(w http.ResponseWriter, code int, v any) {
 
 func repondreErreur(w http.ResponseWriter, code int, msg string) {
 	repondreJSON(w, code, map[string]string{"erreur": msg})
-}
-
-func urlDecode(s string) (string, error) {
-	if s == "" {
-		return "", errors.New("vide")
-	}
-	return url.PathUnescape(s)
 }

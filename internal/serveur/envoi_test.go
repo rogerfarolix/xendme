@@ -1,0 +1,203 @@
+package serveur
+
+import (
+	"bytes"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+type client struct {
+	t    *testing.T
+	base string
+}
+
+func (c client) appel(methode, chemin string, corps io.Reader) (int, map[string]any) {
+	c.t.Helper()
+	req, _ := http.NewRequest(methode, c.base+chemin, corps)
+	r, err := http.DefaultClient.Do(req)
+	if err != nil {
+		c.t.Fatal(err)
+	}
+	defer r.Body.Close()
+	var rep map[string]any
+	json.NewDecoder(r.Body).Decode(&rep)
+	return r.StatusCode, rep
+}
+
+func (c client) creer(nom string, taille int64, modifie int64) (int, map[string]any) {
+	b, _ := json.Marshal(demandeEnvoi{Nom: nom, Taille: taille, Modifie: modifie})
+	return c.appel("POST", "api/envois", bytes.NewReader(b))
+}
+
+func (c client) morceau(id string, debut int64, b []byte) (int, map[string]any) {
+	return c.appel("PUT", fmt.Sprintf("api/envois/%s?debut=%d", id, debut), bytes.NewReader(b))
+}
+
+func aleatoire(n int) []byte {
+	b := make([]byte, n)
+	rand.Read(b)
+	return b
+}
+
+func TestEnvoiParMorceauxQualiteEtDate(t *testing.T) {
+	s, ts, d := nouveauTest(t)
+	c := client{t, ts.URL + "/" + s.CodeTelephone() + "/"}
+	corps := aleatoire(5<<20 + 123)
+	date := time.Date(2026, 7, 14, 18, 30, 0, 0, time.UTC)
+	code, rep := c.creer("IMG_0042.MOV", int64(len(corps)), date.UnixMilli())
+	if code != 201 {
+		t.Fatalf("création %d %v", code, rep)
+	}
+	id := rep["id"].(string)
+	const m = 2 << 20
+	for debut := 0; debut < len(corps); debut += m {
+		fin := min(debut+m, len(corps))
+		code, rep = c.morceau(id, int64(debut), corps[debut:fin])
+		if code != 200 || int(rep["recu"].(float64)) != fin {
+			t.Fatalf("morceau %d : %d %v", debut, code, rep)
+		}
+	}
+	if rep["fini"] != true || rep["nom"] != "IMG_0042.MOV" {
+		t.Fatalf("fin : %v", rep)
+	}
+	chemin := filepath.Join(d, "IMG_0042.MOV")
+	recu, _ := os.ReadFile(chemin)
+	if sha256.Sum256(recu) != sha256.Sum256(corps) {
+		t.Fatal("empreinte SHA-256 différente")
+	}
+	if fi, _ := os.Stat(chemin); !fi.ModTime().Equal(date) {
+		t.Fatalf("date %v, attendu %v", fi.ModTime(), date)
+	}
+	if _, err := os.Stat(filepath.Join(d, ".relais-partiel", id+".part")); !os.IsNotExist(err) {
+		t.Fatal("le fichier partiel doit disparaître")
+	}
+	// Le même fichier renvoyé après la fin : nouvel envoi, aucun écrasement.
+	_, rep = c.creer("IMG_0042.MOV", 1, date.UnixMilli()+1)
+	c.morceau(rep["id"].(string), 0, []byte{7})
+	if _, err := os.Stat(filepath.Join(d, "IMG_0042_1.MOV")); err != nil {
+		t.Fatal("second fichier attendu sous IMG_0042_1.MOV")
+	}
+}
+
+func TestRepriseApresCoupure(t *testing.T) {
+	s, ts, d := nouveauTest(t)
+	c := client{t, ts.URL + "/" + s.CodeTelephone() + "/"}
+	corps := aleatoire(3 << 20)
+	_, rep := c.creer("coupure.mp4", int64(len(corps)), 1)
+	id := rep["id"].(string)
+
+	// Morceau annoncé entier, mais la connexion coupe à 1 Mo.
+	conn, err := net.Dial("tcp", strings.TrimPrefix(ts.URL, "http://"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	fmt.Fprintf(conn, "PUT /%s/api/envois/%s?debut=0 HTTP/1.1\r\nHost: x\r\nContent-Length: %d\r\n\r\n", s.CodeTelephone(), id, len(corps))
+	conn.Write(corps[:1<<20])
+	time.Sleep(200 * time.Millisecond)
+	conn.Close()
+
+	// Le téléphone revient : même fichier, même identifiant, et on sait où reprendre.
+	var recu int64
+	for i := 0; i < 50; i++ {
+		_, rep = c.creer("coupure.mp4", int64(len(corps)), 1)
+		if rep["id"] != id {
+			t.Fatalf("reprise : nouvel identifiant %v", rep["id"])
+		}
+		if recu = int64(rep["recu"].(float64)); recu == 1<<20 {
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if recu != 1<<20 {
+		t.Fatalf("reçu après coupure %d, attendu %d", recu, 1<<20)
+	}
+	// Mauvaise position : refusée, avec la bonne position en retour.
+	if code, rep := c.morceau(id, 0, corps[:10]); code != 409 || int64(rep["recu"].(float64)) != recu {
+		t.Fatalf("position fausse : %d %v", code, rep)
+	}
+	if code, rep := c.morceau(id, recu, corps[recu:]); code != 200 || rep["fini"] != true {
+		t.Fatalf("fin : %d %v", code, rep)
+	}
+	b, _ := os.ReadFile(filepath.Join(d, "coupure.mp4"))
+	if sha256.Sum256(b) != sha256.Sum256(corps) {
+		t.Fatal("empreinte différente après reprise")
+	}
+	if code, rep := c.appel("GET", "api/envois/"+id, nil); code != 200 || rep["fini"] != true {
+		t.Fatalf("état final %d %v", code, rep)
+	}
+}
+
+func TestEnvoiRefuse(t *testing.T) {
+	s, ts, d := nouveauTest(t)
+	c := client{t, ts.URL + "/" + s.CodeTelephone() + "/"}
+	if code, _ := c.creer("virus.exe", 10, 0); code != 415 {
+		t.Errorf("exe : %d", code)
+	}
+	if code, _ := c.creer("gros.mp4", 51<<20, 0); code != 413 {
+		t.Errorf("trop gros : %d", code)
+	}
+	if code, _ := c.creer("vide.mp4", 0, 0); code != 413 {
+		t.Errorf("vide : %d", code)
+	}
+	if code, _ := c.appel("POST", "api/envois", strings.NewReader("pas du json")); code != 400 {
+		t.Errorf("json : %d", code)
+	}
+	if code, _ := c.morceau("inconnu", 0, []byte("x")); code != 404 {
+		t.Errorf("id inconnu : %d", code)
+	}
+	_, rep := c.creer("../../evade.mp4", 4, 0)
+	id := rep["id"].(string)
+	if code, _ := c.morceau(id, 0, []byte("12345")); code != 400 {
+		t.Errorf("dépasse la taille annoncée : %d", code)
+	}
+	c.morceau(id, 0, []byte("1234"))
+	if _, err := os.Stat(filepath.Join(d, "evade.mp4")); err != nil {
+		t.Error("le fichier doit atterrir dans le dossier, sous son seul nom")
+	}
+	faux := client{t, ts.URL + "/fauxcode/"}
+	if code, _ := faux.creer("a.mp4", 1, 0); code != 404 {
+		t.Errorf("faux code : %d", code)
+	}
+}
+
+func TestDossierChangeDepuisLePC(t *testing.T) {
+	s, ts, _ := nouveauTest(t)
+	var enregistre string
+	s.cfg.AuChangementDeDossier = func(d string) error { enregistre = d; return nil }
+	pc := httptest.NewServer(nil)
+	defer pc.Close()
+	pc.Config.Handler = s.HandlerPC(strings.TrimPrefix(pc.URL, "http://"))
+	cpc := client{t, pc.URL + "/" + s.CodePC() + "/"}
+
+	if code, _ := cpc.appel("POST", "api/dossier", strings.NewReader(`{"dossier":"relatif/x"}`)); code != 400 {
+		t.Fatalf("chemin relatif accepté : %d", code)
+	}
+	nouveau := filepath.Join(t.TempDir(), "Montage")
+	b, _ := json.Marshal(map[string]string{"dossier": nouveau})
+	if code, rep := cpc.appel("POST", "api/dossier", bytes.NewReader(b)); code != 200 || enregistre != nouveau {
+		t.Fatalf("changement : %d %v %q", code, rep, enregistre)
+	}
+	c := client{t, ts.URL + "/" + s.CodeTelephone() + "/"}
+	_, rep := c.creer("ici.jpg", 3, 0)
+	id := rep["id"].(string)
+	c.morceau(id, 0, []byte("ab"))
+	_, etat := cpc.appel("GET", "api/etat", nil)
+	if ec := etat["enCours"].([]any); len(ec) != 1 {
+		t.Fatalf("en cours : %v", etat["enCours"])
+	}
+	c.morceau(id, 2, []byte("c"))
+	if _, err := os.Stat(filepath.Join(nouveau, "ici.jpg")); err != nil {
+		t.Fatal("le fichier doit arriver dans le nouveau dossier")
+	}
+}

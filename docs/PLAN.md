@@ -8,9 +8,15 @@ Cocher chaque jalon une fois vérifié pour de vrai, avec une ligne « Vérifié
   nom d'hôte) ; `relais.exe` lancé pour de vrai, écoute seulement sur 192.168.1.67:8790 (téléphone) et 127.0.0.1
   (page du PC), contrôlé avec `Get-NetTCPConnection` ; `e2e/parcours.js` en émulation iPhone 15 : fichier de 200 Mo
   envoyé par l'IP du Wi-Fi, SHA-256 identique avant et après, aucune erreur de console, captures relues.
-- [ ] **2. Téléphone vers PC, qualité d'origine** : envoi par morceaux avec reprise, écriture en flux, noms et dates
+- [x] **2. Téléphone vers PC, qualité d'origine** : envoi par morceaux avec reprise, écriture en flux, noms et dates
   d'origine, barre de progression, dossier de réception configurable. Vérifier : fichier de 2 Go, SHA-256 identique,
   coupure réseau simulée puis reprise.
+  Vérifié le 11/12/2026 : tests Go (envoi en morceaux, date conservée, connexion coupée au milieu d'un morceau puis
+  reprise au bon octet, mauvaise position refusée, dossier changé depuis le PC). Pour de vrai avec `relais.exe` sur
+  l'IP du Wi-Fi : fichier de 2 Go (2 147 483 648 octets) envoyé par `COUPURE=1 e2e/parcours.js` en émulation Pixel 7
+  puis iPhone 15, réseau du téléphone coupé 5 s à 30 %, reprise automatique, SHA-256 identique (8cacc7a8...17b6) ;
+  mémoire de Relais entre 16,2 et 16,8 Mo pendant l'envoi (60 mesures) ; date de modification identique à la
+  milliseconde ; changement de dossier par la page du PC (chemin relatif refusé) et enregistrement dans les réglages.
 - [ ] **3. Parcours iPhone** : test Playwright en émulation iPhone, consignes « Taille réelle » / « Plus compatible » avec
   captures, liste de vérification à faire par Roger sur un vrai iPhone.
 - [ ] **4. PC vers téléphone** : glisser-déposer sur le PC, liste des fichiers sur la page du téléphone, téléchargement

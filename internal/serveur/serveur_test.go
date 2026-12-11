@@ -2,15 +2,10 @@ package serveur
 
 import (
 	"bytes"
-	"crypto/rand"
-	"crypto/sha256"
 	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -26,17 +21,6 @@ func nouveauTest(t *testing.T) (*Serveur, *httptest.Server, string) {
 	t.Cleanup(ts.Close)
 	s.DefinirURLTelephone(ts.URL + "/" + s.CodeTelephone() + "/")
 	return s, ts, d
-}
-
-func envoyer(t *testing.T, base, nom string, corps []byte) *http.Response {
-	t.Helper()
-	req, _ := http.NewRequest("PUT", base+"envoi", bytes.NewReader(corps))
-	req.Header.Set("X-Nom", url.PathEscape(nom))
-	r, err := http.DefaultClient.Do(req)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return r
 }
 
 func TestPageTelephoneDerriereLeCode(t *testing.T) {
@@ -79,57 +63,6 @@ func TestRedirigeVersLaBarreFinale(t *testing.T) {
 	}
 	if r.StatusCode != 302 || r.Header.Get("Location") != "/"+s.CodeTelephone()+"/" {
 		t.Fatalf("%d %s", r.StatusCode, r.Header.Get("Location"))
-	}
-}
-
-func TestEnvoiQualiteOrigine(t *testing.T) {
-	s, ts, d := nouveauTest(t)
-	corps := make([]byte, 5<<20)
-	rand.Read(corps)
-	r := envoyer(t, ts.URL+"/"+s.CodeTelephone()+"/", "IMG_0042.MOV", corps)
-	var rep map[string]string
-	json.NewDecoder(r.Body).Decode(&rep)
-	if r.StatusCode != 200 || rep["nom"] != "IMG_0042.MOV" {
-		t.Fatalf("%d %v", r.StatusCode, rep)
-	}
-	recu, err := os.ReadFile(filepath.Join(d, "IMG_0042.MOV"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if sha256.Sum256(recu) != sha256.Sum256(corps) {
-		t.Fatal("empreinte SHA-256 différente")
-	}
-	// Second envoi du même nom : aucun écrasement.
-	r = envoyer(t, ts.URL+"/"+s.CodeTelephone()+"/", "IMG_0042.MOV", []byte("autre"))
-	json.NewDecoder(r.Body).Decode(&rep)
-	if rep["nom"] != "IMG_0042_1.MOV" {
-		t.Fatalf("second nom %v", rep)
-	}
-}
-
-func TestEnvoiRefuse(t *testing.T) {
-	s, ts, d := nouveauTest(t)
-	base := ts.URL + "/" + s.CodeTelephone() + "/"
-	if r := envoyer(t, base, "virus.exe", []byte("MZ")); r.StatusCode != 415 {
-		t.Errorf("exe : %d", r.StatusCode)
-	}
-	if r := envoyer(t, base, "../../evade.mp4", []byte("x")); r.StatusCode != 200 {
-		t.Errorf("chemin : %d", r.StatusCode)
-	}
-	if _, err := os.Stat(filepath.Join(d, "evade.mp4")); err != nil {
-		t.Error("le fichier doit atterrir dans le dossier, sous son seul nom")
-	}
-	if r := envoyer(t, base, "gros.mp4", make([]byte, 51<<20)); r.StatusCode != 413 {
-		t.Errorf("trop gros : %d", r.StatusCode)
-	}
-	if r := envoyer(t, ts.URL+"/fauxcode/", "a.mp4", []byte("x")); r.StatusCode != 404 {
-		t.Errorf("faux code : %d", r.StatusCode)
-	}
-	entrees, _ := os.ReadDir(d)
-	for _, e := range entrees {
-		if strings.HasSuffix(e.Name(), ".exe") || e.Name() == "gros.mp4" {
-			t.Errorf("fichier refusé présent : %s", e.Name())
-		}
 	}
 }
 

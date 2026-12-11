@@ -12,5 +12,18 @@
   "pc.dossier": "Files arrive in",
   "pc.recus": "Received",
   "pc.aucun": "Nothing yet.",
-  "pc.ferme": "Relais is closed. Start it again for a new transfer."
+  "pc.ferme": "Relais is closed. Start it again for a new transfer.",
+  "tel.attente": "Waiting",
+  "tel.envoi": "Sending",
+  "tel.reprise": "Connection lost, resuming automatically...",
+  "tel.expire": "Relais was closed on the PC. Scan the QR code again.",
+  "err.taille": "file too large",
+  "err.type": "videos and photos only",
+  "err.disque": "the PC's disk is full",
+  "err.trop": "too many transfers at once",
+  "pc.encours": "In progress",
+  "pc.changer": "Change",
+  "pc.ouvrir": "Open folder",
+  "pc.enregistrer": "Save",
+  "pc.dossierko": "This folder won't work: enter a full path, for example D:\\Editing."
 }

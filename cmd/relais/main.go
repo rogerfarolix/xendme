@@ -18,12 +18,13 @@ import (
 	"time"
 
 	"relais/internal/fichiers"
+	"relais/internal/reglages"
 	"relais/internal/reseau"
 	"relais/internal/serveur"
 )
 
 func main() {
-	dossier := flag.String("dossier", fichiers.DossierParDefaut(), "dossier où arrivent les fichiers")
+	dossier := flag.String("dossier", "", "dossier où arrivent les fichiers (Vidéos\\Relais par défaut)")
 	port := flag.Int("port", 8790, "port pour le téléphone (un autre est choisi s'il est pris)")
 	ipForcee := flag.String("ip", "", "adresse IP locale à utiliser (détectée sinon)")
 	sansNav := flag.Bool("sans-navigateur", false, "ne pas ouvrir la page du PC")
@@ -38,7 +39,23 @@ func main() {
 		}
 	}
 
-	s, err := serveur.Nouveau(serveur.Config{Dossier: *dossier})
+	cheminReglages, errReglages := reglages.Chemin()
+	r := reglages.Charger(cheminReglages)
+	if *dossier == "" {
+		*dossier = r.Dossier
+	}
+	if *dossier == "" {
+		*dossier = fichiers.DossierParDefaut()
+	}
+	enregistrer := func(d string) error {
+		if errReglages != nil {
+			return errReglages
+		}
+		r.Dossier = d
+		return reglages.Enregistrer(cheminReglages, r)
+	}
+
+	s, err := serveur.Nouveau(serveur.Config{Dossier: *dossier, AuChangementDeDossier: enregistrer})
 	if err != nil {
 		fatal(err)
 	}

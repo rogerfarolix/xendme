@@ -1,0 +1,207 @@
+package serveur
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"log"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strconv"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"relais/internal/fichiers"
+	"relais/internal/session"
+)
+
+// Envoi par morceaux, du téléphone vers le PC :
+//
+//	POST /api/envois        {nom, taille, modifie} -> {id, recu}   (reprend un envoi inachevé du même fichier)
+//	GET  /api/envois/{id}   -> {recu, taille, fini, nom}
+//	PUT  /api/envois/{id}?debut=N   corps = octets N à N+len ; refusé (409) si N n'est pas ce qui est déjà reçu.
+//
+// Chaque morceau est écrit en flux à la suite du fichier partiel. Si la connexion coupe au milieu,
+// ce qui est arrivé reste écrit : le téléphone redemande où on en est et repart de là.
+
+const (
+	morceauMax     = 64 << 20 // taille maximale d'un morceau accepté
+	envoisOuverts  = 200      // envois inachevés simultanés au plus, pour borner la mémoire
+	longueurNomMax = 1024
+)
+
+type envoi struct {
+	id, cle, nom, dossier, partiel string
+	taille                         int64
+	modifie                        time.Time
+	recu                           atomic.Int64
+	ecriture                       sync.Mutex // un seul morceau à la fois
+	fini                           bool       // protégé par Serveur.mu
+	nomFinal                       string     // protégé par Serveur.mu
+}
+
+func (e *envoi) recuLu() int64 { return e.recu.Load() }
+
+type demandeEnvoi struct {
+	Nom     string `json:"nom"`
+	Taille  int64  `json:"taille"`
+	Modifie int64  `json:"modifie"` // millisecondes depuis 1970 (File.lastModified)
+}
+
+func (s *Serveur) creerEnvoi(w http.ResponseWriter, r *http.Request) {
+	var d demandeEnvoi
+	if err := json.NewDecoder(io.LimitReader(r.Body, 8<<10)).Decode(&d); err != nil || len(d.Nom) > longueurNomMax {
+		repondreErreur(w, http.StatusBadRequest, "demande illisible")
+		return
+	}
+	nom, err := fichiers.NomSur(d.Nom)
+	if err != nil {
+		repondreErreur(w, http.StatusUnsupportedMediaType, err.Error())
+		return
+	}
+	if d.Taille <= 0 || d.Taille > s.cfg.TailleMax {
+		repondreErreur(w, http.StatusRequestEntityTooLarge, "taille refusée")
+		return
+	}
+	cle := fmt.Sprintf("%s|%d|%d", d.Nom, d.Taille, d.Modifie)
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if e, ok := s.parCle[cle]; ok && !e.fini {
+		repondreJSON(w, http.StatusOK, map[string]any{"id": e.id, "recu": e.recuLu()})
+		return
+	}
+	if len(s.parCle) >= envoisOuverts {
+		repondreErreur(w, http.StatusTooManyRequests, "trop d'envois en cours")
+		return
+	}
+	dp := dossierPartiel(s.dossier)
+	if err := os.MkdirAll(dp, 0o755); err != nil {
+		repondreErreur(w, http.StatusInternalServerError, "écriture impossible")
+		return
+	}
+	cacher(dp)
+	s.partiels[dp] = true
+	e := &envoi{id: session.Nouveau(), cle: cle, nom: nom, dossier: s.dossier, taille: d.Taille}
+	e.partiel = filepath.Join(dp, e.id+".part")
+	if d.Modifie > 0 {
+		e.modifie = time.UnixMilli(d.Modifie)
+	}
+	f, err := os.OpenFile(e.partiel, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if err != nil {
+		repondreErreur(w, http.StatusInternalServerError, "écriture impossible")
+		return
+	}
+	f.Close()
+	s.envois[e.id] = e
+	s.parCle[cle] = e
+	repondreJSON(w, http.StatusCreated, map[string]any{"id": e.id, "recu": 0})
+}
+
+func (s *Serveur) trouverEnvoi(id string) *envoi {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.envois[id]
+}
+
+func (s *Serveur) etatEnvoi(w http.ResponseWriter, r *http.Request) {
+	e := s.trouverEnvoi(r.PathValue("id"))
+	if e == nil {
+		repondreErreur(w, http.StatusNotFound, "envoi inconnu")
+		return
+	}
+	s.mu.Lock()
+	rep := map[string]any{"recu": e.recuLu(), "taille": e.taille, "fini": e.fini, "nom": e.nomFinal}
+	s.mu.Unlock()
+	repondreJSON(w, http.StatusOK, rep)
+}
+
+func (s *Serveur) morceau(w http.ResponseWriter, r *http.Request) {
+	e := s.trouverEnvoi(r.PathValue("id"))
+	if e == nil {
+		repondreErreur(w, http.StatusNotFound, "envoi inconnu")
+		return
+	}
+	if !e.ecriture.TryLock() {
+		repondreJSON(w, http.StatusConflict, map[string]any{"erreur": "morceau déjà en cours", "recu": e.recuLu()})
+		return
+	}
+	defer e.ecriture.Unlock()
+
+	debut, err := strconv.ParseInt(r.URL.Query().Get("debut"), 10, 64)
+	n := r.ContentLength
+	recu := e.recuLu()
+	switch {
+	case err != nil || n <= 0 || n > morceauMax || debut+n > e.taille:
+		repondreErreur(w, http.StatusBadRequest, "morceau refusé")
+		return
+	case debut != recu:
+		repondreJSON(w, http.StatusConflict, map[string]any{"erreur": "position inattendue", "recu": recu})
+		return
+	}
+
+	f, err := os.OpenFile(e.partiel, os.O_WRONLY, 0)
+	if err != nil {
+		repondreErreur(w, http.StatusGone, "envoi expiré")
+		return
+	}
+	if _, err = f.Seek(recu, io.SeekStart); err == nil {
+		// compteur : chaque octet écrit est compté aussitôt, même si la connexion coupe ensuite.
+		_, err = io.CopyBuffer(&compteur{f: f, e: e}, http.MaxBytesReader(w, r.Body, n), make([]byte, 1<<20))
+	}
+	if errClose := f.Close(); err == nil {
+		err = errClose
+	}
+	if err != nil {
+		if disquePlein(err) {
+			repondreErreur(w, http.StatusInsufficientStorage, "disque plein")
+			return
+		}
+		// Coupure ou corps incomplet : ce qui est écrit est gardé, le téléphone reprendra.
+		repondreJSON(w, http.StatusBadRequest, map[string]any{"erreur": "morceau incomplet", "recu": e.recuLu()})
+		return
+	}
+	if e.recuLu() < e.taille {
+		repondreJSON(w, http.StatusOK, map[string]any{"recu": e.recuLu()})
+		return
+	}
+	nomFinal, err := s.terminer(e)
+	if err != nil {
+		log.Println("fin d'envoi :", err)
+		repondreErreur(w, http.StatusInternalServerError, "écriture impossible")
+		return
+	}
+	repondreJSON(w, http.StatusOK, map[string]any{"recu": e.taille, "fini": true, "nom": nomFinal})
+}
+
+// terminer place le fichier complet dans le dossier, sous un nom libre, avec sa date d'origine.
+func (s *Serveur) terminer(e *envoi) (string, error) {
+	dest, err := fichiers.DeplacerUnique(e.partiel, e.dossier, e.nom)
+	if err != nil {
+		return "", err
+	}
+	if !e.modifie.IsZero() {
+		os.Chtimes(dest, time.Now(), e.modifie)
+	}
+	nomFinal := filepath.Base(dest)
+	s.mu.Lock()
+	e.fini, e.nomFinal = true, nomFinal
+	delete(s.parCle, e.cle)
+	s.recus = append(s.recus, Recu{Nom: nomFinal, Taille: e.taille, Quand: time.Now()})
+	s.mu.Unlock()
+	log.Printf("reçu : %s (%d Mo)", nomFinal, e.taille>>20)
+	return nomFinal, nil
+}
+
+type compteur struct {
+	f *os.File
+	e *envoi
+}
+
+func (c *compteur) Write(p []byte) (int, error) {
+	n, err := c.f.Write(p)
+	c.e.recu.Add(int64(n))
+	return n, err
+}
