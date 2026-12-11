@@ -26,5 +26,15 @@
   "pc.ouvrir": "Ouvrir le dossier",
   "pc.enregistrer": "Enregistrer",
   "pc.dossierko": "Ce dossier ne convient pas : donne un chemin complet, par exemple D:\\Montage.",
-  "err.abime": "le fichier arrive abîmé, réessaie"
+  "err.abime": "le fichier arrive abîmé, réessaie",
+  "tel.duPC": "Reçu du PC",
+  "tel.telecharger": "Télécharger",
+  "tel.aideIos": "Après le téléchargement : ouvre l'app Fichiers > Téléchargements, touche la vidéo, puis Partager > Enregistrer la vidéo.",
+  "tel.aideAndroid": "Le fichier arrive dans Téléchargements.",
+  "pc.versTel": "Envoyer au téléphone",
+  "pc.glisse": "Glisse ici une vidéo ou une photo",
+  "pc.ajouter": "Ajouter",
+  "pc.dispo": "Visible sur le téléphone",
+  "pc.retirer": "Retirer",
+  "pc.ajoutEnCours": "Préparation"
 }

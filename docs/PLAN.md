@@ -25,8 +25,15 @@ Cocher chaque jalon une fois vérifié pour de vrai, avec une ligne « Vérifié
   (morceau lu en mémoire) et rendue impossible à manquer (CRC-32 par morceau vérifié par le PC, test Go dédié).
   Consigne et liste de vérification dans `docs/IPHONE.md`. **Reste : Roger passe la liste sur un vrai iPhone**
   (libellés exacts d'iOS et captures réelles à reporter dans la consigne).
-- [ ] **4. PC vers téléphone** : glisser-déposer sur le PC, liste des fichiers sur la page du téléphone, téléchargement
+- [x] **4. PC vers téléphone** : glisser-déposer sur le PC, liste des fichiers sur la page du téléphone, téléchargement
   avec reprise, consigne d'enregistrement dans Photos. Vérifier : SHA-256 identique après téléchargement.
+  Vérifié le 11/12/2026 : tests Go (téléchargement complet, reprise par `Range` + `If-Range` en 206, retrait,
+  dossier temporaire effacé en fermant, dépôt impossible depuis le téléphone). `e2e/telechargement.js` sur
+  `relais.exe` : fichier déposé par la page du PC puis téléchargé par le téléphone émulé, WebKit iPhone 15 (2 Go et
+  300 Mo), iPhone SE (300 Mo), Chromium Pixel 7 (2 Go) : SHA-256 identique, nom accentué conservé
+  (« Montage final été.mp4 »), aucune erreur de console. Reprise réelle : téléchargement de 2 Go coupé à 91 Mo
+  par curl, repris avec `-C -` (HTTP 206), empreinte identique. Consigne iPhone (Fichiers > Téléchargements >
+  Partager > Enregistrer la vidéo) et Android affichées : à confirmer sur un vrai iPhone (`docs/IPHONE.md`).
 - [ ] **5. Interface soignée** : page PC et page téléphone finales (sobres, Inter, gros boutons), français et anglais,
   états d'erreur clairs (pas le même Wi-Fi, session expirée, espace disque plein).
 - [ ] **6. Sécurité** : revue complète (code de session en temps constant, chemins, limites, en-têtes), tests dédiés.

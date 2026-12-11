@@ -49,6 +49,8 @@ type Serveur struct {
 	envois   map[string]*envoi
 	parCle   map[string]*envoi
 	partiels map[string]bool // dossiers d'envois inachevés à effacer en fermant
+	partages map[string]*Partage
+	temp     string // dossier des fichiers déposés sur le PC pour le téléphone
 }
 
 // Nouveau prépare une session avec deux codes neufs.
@@ -62,6 +64,7 @@ func Nouveau(cfg Config) (*Serveur, error) {
 	s := &Serveur{
 		cfg: cfg, codeTel: session.Nouveau(), codePC: session.Nouveau(), dossier: cfg.Dossier,
 		envois: map[string]*envoi{}, parCle: map[string]*envoi{}, partiels: map[string]bool{},
+		partages: map[string]*Partage{},
 	}
 	os.RemoveAll(dossierPartiel(cfg.Dossier)) // restes d'une session précédente
 	return s, nil
@@ -81,6 +84,9 @@ func (s *Serveur) Fermer() {
 	for d := range s.partiels {
 		os.RemoveAll(d)
 	}
+	if s.temp != "" {
+		os.RemoveAll(s.temp)
+	}
 }
 
 // Dossier renvoie le dossier de réception actuel.
@@ -99,6 +105,8 @@ func (s *Serveur) HandlerTelephone() http.Handler {
 	mux.HandleFunc("POST /api/envois", s.creerEnvoi)
 	mux.HandleFunc("GET /api/envois/{id}", s.etatEnvoi)
 	mux.HandleFunc("PUT /api/envois/{id}", s.morceau)
+	mux.HandleFunc("GET /api/partages", s.partagesTelephone)
+	mux.HandleFunc("GET /partages/{id}/{nom}", s.telecharger)
 	mux.Handle("GET /", statique())
 	return securiser(s.codeTel, "", mux)
 }
@@ -112,6 +120,8 @@ func (s *Serveur) HandlerPC(hote string) http.Handler {
 	mux.HandleFunc("GET /api/etat", s.etat)
 	mux.HandleFunc("POST /api/dossier", s.changerDossier)
 	mux.HandleFunc("POST /api/ouvrir", s.ouvrirDossier)
+	mux.HandleFunc("PUT /api/partages", s.ajouterPartage)
+	mux.HandleFunc("DELETE /api/partages/{id}", s.retirerPartage)
 	mux.Handle("GET /", statique())
 	return securiser(s.codePC, hote, mux)
 }
@@ -202,7 +212,8 @@ func (s *Serveur) etat(w http.ResponseWriter, r *http.Request) {
 	}
 	dossier := s.dossier
 	s.mu.Unlock()
-	repondreJSON(w, http.StatusOK, map[string]any{"url": s.urlTel, "dossier": dossier, "recus": recus, "enCours": enCours})
+	repondreJSON(w, http.StatusOK, map[string]any{"url": s.urlTel, "dossier": dossier, "recus": recus, "enCours": enCours,
+		"partages": s.listePartages()})
 }
 
 func (s *Serveur) changerDossier(w http.ResponseWriter, r *http.Request) {

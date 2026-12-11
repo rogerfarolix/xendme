@@ -33,6 +33,9 @@ async function rafraichir() {
       return d;
     }));
 
+    const sigPartages = e.partages.map(p => p.id).join(',');
+    if (sigPartages !== window.sigPartages) { window.sigPartages = sigPartages; afficherPartages(e.partages); }
+
     if (e.recus.length !== vus) {
       vus = e.recus.length;
       recus.replaceChildren();

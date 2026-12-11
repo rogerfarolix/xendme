@@ -45,6 +45,9 @@ Préparer : sur le PC, lancer `dist\relais.exe` (si Windows demande l'accès au 
   se passe)
 - [ ] Envoyer 5 photos d'un coup : toutes arrivent, au format d'origine (HEIC si l'iPhone filme en « Haute efficacité »).
 - [ ] La date du fichier reçu (Propriétés > Modifié le) correspond-elle à la date de la prise de vue ?
+- [ ] PC vers iPhone : glisser une vidéo dans la page du PC, toucher « Télécharger » sur l'iPhone. Le fichier
+  arrive-t-il dans Fichiers > Téléchargements ? Partager > « Enregistrer la vidéo » le met-il dans Photos ? (noter
+  les libellés exacts, faire une capture)
 - [ ] Débit : noter la durée de l'envoi de la vidéo de 1 Go (objectif : moins d'une minute en Wi-Fi 5).
 
 Me renvoyer les cases cochées, les notes et les captures : je mets à jour la consigne de la page et ce guide.

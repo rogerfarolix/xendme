@@ -1,0 +1,148 @@
+package serveur
+
+import (
+	"fmt"
+	"io"
+	"log"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"sort"
+	"time"
+
+	"relais/internal/fichiers"
+	"relais/internal/session"
+)
+
+// Du PC vers le téléphone :
+//
+//	PC        PUT    /api/partages?nom=X   corps = le fichier -> {id, nom, taille}
+//	PC        DELETE /api/partages/{id}
+//	téléphone GET    /api/partages         -> [{id, nom, taille}]
+//	téléphone GET    /partages/{id}/{nom}  -> le fichier, avec reprise (en-tête Range)
+//
+// Les fichiers déposés sont copiés dans un dossier temporaire effacé quand on ferme Relais.
+
+// Partage est un fichier mis à disposition du téléphone.
+type Partage struct {
+	ID     string    `json:"id"`
+	Nom    string    `json:"nom"`
+	Taille int64     `json:"taille"`
+	Quand  time.Time `json:"-"`
+	chemin string
+}
+
+func (s *Serveur) dossierPartages() (string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.temp == "" {
+		d, err := os.MkdirTemp("", "relais-partage-")
+		if err != nil {
+			return "", err
+		}
+		s.temp = d
+	}
+	return s.temp, nil
+}
+
+func (s *Serveur) ajouterPartage(w http.ResponseWriter, r *http.Request) {
+	nom, err := fichiers.NomSur(r.URL.Query().Get("nom"))
+	if err != nil {
+		repondreErreur(w, http.StatusUnsupportedMediaType, err.Error())
+		return
+	}
+	n := r.ContentLength
+	if n <= 0 || n > s.cfg.TailleMax {
+		repondreErreur(w, http.StatusRequestEntityTooLarge, "taille refusée")
+		return
+	}
+	dossier, err := s.dossierPartages()
+	if err != nil {
+		repondreErreur(w, http.StatusInternalServerError, "écriture impossible")
+		return
+	}
+	p := &Partage{ID: session.Nouveau(), Nom: nom, Taille: n, Quand: time.Now()}
+	if err := os.Mkdir(filepath.Join(dossier, p.ID), 0o755); err != nil {
+		repondreErreur(w, http.StatusInternalServerError, "écriture impossible")
+		return
+	}
+	p.chemin = filepath.Join(dossier, p.ID, nom)
+	f, err := os.OpenFile(p.chemin, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if err != nil {
+		repondreErreur(w, http.StatusInternalServerError, "écriture impossible")
+		return
+	}
+	ecrit, err := io.CopyBuffer(f, http.MaxBytesReader(w, r.Body, n), make([]byte, 1<<20))
+	if errClose := f.Close(); err == nil {
+		err = errClose
+	}
+	if err != nil || ecrit != n {
+		os.RemoveAll(filepath.Dir(p.chemin))
+		if err != nil && disquePlein(err) {
+			repondreErreur(w, http.StatusInsufficientStorage, "disque plein")
+			return
+		}
+		repondreErreur(w, http.StatusBadRequest, "ajout incomplet")
+		return
+	}
+	s.mu.Lock()
+	s.partages[p.ID] = p
+	s.mu.Unlock()
+	log.Printf("à envoyer au téléphone : %s (%d Mo)", nom, n>>20)
+	repondreJSON(w, http.StatusCreated, p)
+}
+
+func (s *Serveur) retirerPartage(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	p, ok := s.partages[r.PathValue("id")]
+	delete(s.partages, r.PathValue("id"))
+	s.mu.Unlock()
+	if !ok {
+		repondreErreur(w, http.StatusNotFound, "fichier inconnu")
+		return
+	}
+	// Sous Windows, un téléchargement en cours peut garder le fichier ouvert : on réessaie plus tard en fermant.
+	os.RemoveAll(filepath.Dir(p.chemin))
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (s *Serveur) listePartages() []*Partage {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	l := make([]*Partage, 0, len(s.partages))
+	for _, p := range s.partages {
+		l = append(l, p)
+	}
+	sort.Slice(l, func(i, j int) bool { return l[i].Quand.After(l[j].Quand) })
+	return l
+}
+
+func (s *Serveur) partagesTelephone(w http.ResponseWriter, r *http.Request) {
+	repondreJSON(w, http.StatusOK, s.listePartages())
+}
+
+func (s *Serveur) telecharger(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	p := s.partages[r.PathValue("id")]
+	s.mu.Unlock()
+	if p == nil {
+		http.NotFound(w, r)
+		return
+	}
+	f, err := os.Open(p.chemin)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename*=UTF-8''%s", url.PathEscape(p.Nom)))
+	w.Header().Set("ETag", `"`+p.ID+`"`)
+	// ServeContent gère Range et If-Range : un téléchargement coupé reprend où il s'était arrêté.
+	http.ServeContent(w, r, p.Nom, fi.ModTime(), f)
+}

@@ -26,5 +26,15 @@
   "pc.ouvrir": "Open folder",
   "pc.enregistrer": "Save",
   "pc.dossierko": "This folder won't work: enter a full path, for example D:\\Editing.",
-  "err.abime": "the file arrives damaged, try again"
+  "err.abime": "the file arrives damaged, try again",
+  "tel.duPC": "From your PC",
+  "tel.telecharger": "Download",
+  "tel.aideIos": "After downloading: open the Files app > Downloads, tap the video, then Share > Save Video.",
+  "tel.aideAndroid": "The file goes to Downloads.",
+  "pc.versTel": "Send to your phone",
+  "pc.glisse": "Drop a video or photo here",
+  "pc.ajouter": "Add",
+  "pc.dispo": "Visible on the phone",
+  "pc.retirer": "Remove",
+  "pc.ajoutEnCours": "Preparing"
 }
