@@ -132,3 +132,4 @@ footer a { text-decoration: none; }
 @media (hover: hover) and (pointer: fine) { footer a:hover { color: var(--texte); } }
 footer .bas { margin-top: 36px; color: var(--doux); font-size: 13px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 @media (max-width: 760px) { footer .colonnes { grid-template-columns: 1fr 1fr; } }
+.pied-texte { margin-top: 12px; max-width: 300px; }

@@ -144,7 +144,7 @@ MODELE = Template("""<!doctype html>
   <div class="cadre">
     <div class="colonnes">
       <div><a class="logo" href="${chemin}"><img src="/favicon.svg" alt="" width="26" height="26">XendMe</a>
-        <p class="doux" style="margin-top:12px;max-width:300px">${pied_texte}</p></div>
+        <p class="doux pied-texte">${pied_texte}</p></div>
       <div><h4>${pied_produit}</h4><ul><li><a href="#comment">${nav_comment}</a></li><li><a href="#telecharger">${nav_telecharger}</a></li><li><a href="#questions">${nav_questions}</a></li></ul></div>
       <div><h4>${pied_projet}</h4><ul><li><a href="${depot}">GitHub</a></li><li><a href="${depot}/blob/main/LICENSE">${pied_licence}</a></li><li><a href="${depot}/releases">${pied_versions}</a></li><li><a href="${depot}/blob/main/docs/PREMIER_ENVOI.md">${pied_guide}</a></li></ul></div>
       <div><h4>${pied_langue}</h4><ul><li><a href="/" data-langue="fr" hreflang="fr">Français</a></li><li><a href="/en/" data-langue="en" hreflang="en">English</a></li><li><a href="https://roger.nealix.org">${pied_contact}</a></li></ul></div>
