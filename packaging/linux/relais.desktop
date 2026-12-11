@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Relais
+Comment=Envoyer des vidéos du téléphone au PC par le Wi-Fi
+Comment[en]=Send videos from your phone to your PC over Wi-Fi
+Exec=relais
+Icon=relais
+Terminal=true
+Categories=Network;FileTransfer;

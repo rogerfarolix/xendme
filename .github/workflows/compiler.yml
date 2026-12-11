@@ -1,0 +1,76 @@
+# Tests sur Windows et Linux à chaque envoi, puis binaires Windows et Linux (+ paquet .deb).
+# Une release GitHub n'est créée que si l'on pousse une étiquette v* (par exemple v1.0.0).
+name: Compiler
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      - run: go test ./...
+
+  binaires:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Version
+        id: v
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"; else echo "version=0.0.0-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"; fi
+      - name: Compiler
+        env:
+          CGO_ENABLED: '0'
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          mkdir -p dist
+          drapeaux="-s -w -X main.version=$VERSION"
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$drapeaux" -o dist/relais-windows-amd64.exe ./cmd/relais
+          GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags "$drapeaux" -o dist/relais-linux-amd64 ./cmd/relais
+          GOOS=linux   GOARCH=arm64 go build -trimpath -ldflags "$drapeaux" -o dist/relais-linux-arm64 ./cmd/relais
+      - name: Paquets .deb
+        run: |
+          packaging/linux/construire-deb.sh "${{ steps.v.outputs.version }}" amd64 dist/relais-linux-amd64 dist
+          packaging/linux/construire-deb.sh "${{ steps.v.outputs.version }}" arm64 dist/relais-linux-arm64 dist
+      - name: Empreintes
+        run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: relais-${{ steps.v.outputs.version }}
+          path: dist/*
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: binaires
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Brouillon de release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Brouillon seulement : la publication reste un geste manuel sur GitHub.
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --draft --title "Relais $GITHUB_REF_NAME" --generate-notes

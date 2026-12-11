@@ -23,12 +23,20 @@ import (
 	"relais/internal/serveur"
 )
 
+// version est fixée à la compilation (-ldflags "-X main.version=1.0.0").
+var version = "dev"
+
 func main() {
 	dossier := flag.String("dossier", "", "dossier où arrivent les fichiers (Vidéos\\Relais par défaut)")
 	port := flag.Int("port", 8790, "port pour le téléphone (un autre est choisi s'il est pris)")
 	ipForcee := flag.String("ip", "", "adresse IP locale à utiliser (détectée sinon)")
 	sansNav := flag.Bool("sans-navigateur", false, "ne pas ouvrir la page du PC")
+	afficherVersion := flag.Bool("version", false, "afficher la version et quitter")
 	flag.Parse()
+	if *afficherVersion {
+		fmt.Println("Relais", version)
+		return
+	}
 	log.SetFlags(log.Ltime)
 
 	var ip net.IP
@@ -91,7 +99,7 @@ func main() {
 	go servir(srvTel, lTel)
 	go servir(srvPC, lPC)
 
-	fmt.Println("Relais est prêt.")
+	fmt.Println("Relais", version, "est prêt.")
 	fmt.Println("  Page du PC   :", urlPC)
 	fmt.Println("  Téléphone    :", urlTel)
 	fmt.Println("  Dossier      :", *dossier)

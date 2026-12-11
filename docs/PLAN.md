@@ -63,3 +63,10 @@ Cocher chaque jalon une fois vérifié pour de vrai, avec une ligne « Vérifié
   hors bibliothèque standard : `rsc.io/qr` v0.2.0.
 - [ ] **7. Livraison** : GitHub Action qui compile Windows et Linux, README avec captures, guide « premier envoi ».
   **Arrêt : publication soumise à l'accord de Roger** (nom définitif, dépôt public, release).
+  Préparé le 11/12/2026, non coché tant que l'Action n'a pas tourné sur GitHub :
+  `.github/workflows/compiler.yml` (tests Windows et Linux, binaires Windows amd64, Linux amd64 et arm64, paquets
+  .deb, SHA256SUMS ; release en **brouillon** seulement sur une étiquette `v*`), `packaging/linux/` (.deb avec
+  entrée de menu et icône), option `-version`, `README.md` avec captures, `docs/PREMIER_ENVOI.md`.
+  Vérifié en local : compilation croisée des quatre cibles (Windows, Linux amd64 et arm64, macOS arm64), YAML
+  valide ; dans un conteneur Ubuntu 24.04, `.deb` construit par le script, installé avec apt, `relais -version`,
+  envoi de 50 Mo reçu avec SHA-256 identique et date d'origine conservée, aucun reste après SIGTERM.
