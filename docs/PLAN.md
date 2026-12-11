@@ -64,9 +64,14 @@ Roger). Les comptes rendus ci-dessous gardent l'ancien nom.
   abandonnés, restes temporaires, plafond des reçus. `go vet` Windows et Linux, `go test ./...` vert, parcours de
   bout en bout rejoués. Non fait : `govulncheck` (installation refusée par le mode automatique) ; seule dépendance
   hors bibliothèque standard : `rsc.io/qr` v0.2.0.
-- [ ] **7. Livraison** : GitHub Action qui compile Windows et Linux, README avec captures, guide « premier envoi ».
+- [x] **7. Livraison** : GitHub Action qui compile Windows et Linux, README avec captures, guide « premier envoi ».
   **Arrêt : publication soumise à l'accord de Roger** (nom définitif, dépôt public, release).
-  Préparé le 11/12/2026, non coché tant que l'Action n'a pas tourné sur GitHub :
+  Publié le 11/12/2026 avec l'accord de Roger, sous le nom XendMe : dépôt public github.com/rogerfarolix/xendme,
+  Action verte sur GitHub (tests Windows et Linux, binaires, release), release v1.0.0 publiée (6 fichiers +
+  SHA256SUMS ; .exe téléchargé, empreinte conforme, `-version` = 1.0.0), landing page https://xendme.nealix.org
+  (HTTPS Let's Encrypt, CSP stricte, `construire.py` et `.git` refusés en 403, liens de téléchargement en 206,
+  vérifiée en ligne avec Playwright en grand écran, iPhone, 320 px et anglais).
+  Préparation :
   `.github/workflows/compiler.yml` (tests Windows et Linux, binaires Windows amd64, Linux amd64 et arm64, paquets
   .deb, SHA256SUMS ; release en **brouillon** seulement sur une étiquette `v*`), `packaging/linux/` (.deb avec
   entrée de menu et icône), option `-version`, `README.md` avec captures, `docs/PREMIER_ENVOI.md`.
