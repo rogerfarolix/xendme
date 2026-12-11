@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>XendMe : tes vidéos du téléphone au PC, en qualité d'origine</title>
+<meta name="description" content="Envoie tes vidéos et tes photos de l'iPhone ou d'Android vers ton PC Windows ou Linux par le Wi‑Fi, en qualité d'origine. Sans compte, sans app sur le téléphone, gratuit et open source.">
+<link rel="canonical" href="https://xendme.nealix.org/">
+<link rel="alternate" hreflang="fr" href="https://xendme.nealix.org/">
+<link rel="alternate" hreflang="en" href="https://xendme.nealix.org/en/">
+<link rel="alternate" hreflang="x-default" href="https://xendme.nealix.org/en/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="XendMe : tes vidéos du téléphone au PC, en qualité d'origine">
+<meta property="og:description" content="Envoie tes vidéos et tes photos de l'iPhone ou d'Android vers ton PC Windows ou Linux par le Wi‑Fi, en qualité d'origine. Sans compte, sans app sur le téléphone, gratuit et open source.">
+<meta property="og:url" content="https://xendme.nealix.org/">
+<meta property="og:image" content="https://xendme.nealix.org/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f5f1ea">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"XendMe","operatingSystem":"Windows, Linux","applicationCategory":"UtilitiesApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"license":"https://www.apache.org/licenses/LICENSE-2.0","url":"https://xendme.nealix.org/"}</script>
+</head>
+<body>
+<header class="menu">
+  <nav aria-label="Menu principal">
+    <a class="logo" href="/"><img src="/favicon.svg" alt="" width="26" height="26">XendMe</a>
+    <a class="lien-menu" href="#comment">Comment ça marche</a>
+    <a class="lien-menu" href="#telecharger">Télécharger</a>
+    <a class="lien-menu" href="#questions">Questions</a>
+    <a class="bouton plein petit" href="https://github.com/rogerfarolix/xendme">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="accueil cadre">
+    <h1>Du téléphone au PC.<span>Sans rien abîmer.</span></h1>
+    <p class="chapo">XendMe envoie tes vidéos de ton iPhone ou de ton Android vers ton PC, en qualité d'origine, par ton Wi‑Fi. Pas de compte, pas d'application à installer sur le téléphone.</p>
+    <div class="actions">
+      <a class="bouton plein grand" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-windows-amd64.exe">Télécharger pour Windows</a>
+      <a class="bouton leger grand" href="#telecharger">Linux et autres options</a>
+    </div>
+    <p class="precision">Gratuit et open source. Windows 10 et 11, Ubuntu et Debian. iPhone et Android.</p>
+    <div class="scene">
+      <div class="fenetre"><div class="barre-fenetre"><i></i><i></i><i></i></div>
+        <img src="/img/pc.webp" width="1280" height="860" alt="La fenêtre de XendMe sur le PC : un QR code à scanner, les vidéos reçues et le dossier où elles arrivent."></div>
+      <div class="telephone"><img src="/img/telephone.webp" width="786" height="1318" alt="La page de XendMe sur le téléphone : un gros bouton Choisir des vidéos et la liste des envois."></div>
+    </div>
+  </section>
+
+  <section class="cadre">
+    <div class="constat"><p class="grand">WhatsApp et Telegram compressent tes vidéos. AirDrop s'arrête aux appareils Apple. <span>XendMe envoie le fichier tel qu'il est sorti de ton téléphone, du premier au dernier octet.</span></p></div>
+  </section>
+
+  <section class="cadre" id="garanties">
+    <div class="entete-section"><h2>Ce que XendMe garde intact</h2></div>
+    <div class="blocs">
+      <article class="bloc">
+        <h3>La qualité d'origine, prouvée</h3><p>Aucune recompression : la vidéo 4K que tu as filmée arrive en 4K, avec son nom et sa date. On l'a vérifié sur des fichiers de 2 Go, empreinte à l'appui.</p>
+        <div class="visuel terminal" role="img" aria-label="Deux empreintes SHA-256 identiques, celle du fichier d'origine et celle du fichier reçu."><span class="gris">$ sha256sum IMG_5000.MOV reçu/IMG_5000.MOV</span>
+8cacc7a8794dd8ad…6e716717b6  IMG_5000.MOV
+8cacc7a8794dd8ad…6e716717b6  reçu/IMG_5000.MOV
+<span class="ok">identiques : fichier intact</span></div>
+      </article>
+      <article class="bloc">
+        <h3>Le Wi‑Fi coupe ? Ça reprend</h3><p>La vidéo part par morceaux, et chaque morceau est vérifié à l'arrivée. Si la connexion saute, l'envoi repart tout seul là où il s'était arrêté.</p>
+        <div class="visuel capture-coupure"><img src="/img/coupure.webp" width="746" height="286" alt="Le téléphone affiche Connexion perdue, reprise automatique, avec la barre de progression arrêtée à un tiers."></div>
+      </article>
+      <article class="bloc">
+        <h3>Dans les deux sens</h3><p>Tu as fini ton montage ? Glisse la vidéo dans la fenêtre du PC : elle apparaît sur le téléphone avec un bouton Télécharger.</p>
+        <div class="visuel sens" aria-hidden="true"><span class="appareil">Téléphone</span>
+          <svg viewBox="0 0 54 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h42l-7-7M50 22H8l7 7"/></svg>
+          <span class="appareil">PC</span></div>
+      </article>
+      <article class="bloc">
+        <h3>Rien ne sort de chez toi</h3><p>Les fichiers vont directement du téléphone au PC, sur ton réseau.</p>
+        <ul class="liste-coches"><li>Aucun compte, aucun e-mail</li><li>Aucun serveur entre les deux, aucune télémétrie</li><li>Un lien secret qui expire quand tu fermes XendMe</li><li>Seulement des vidéos et des photos, jamais exécutées</li></ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="cadre" id="comment">
+    <div class="entete-section"><h2>Comment ça marche</h2><p>Deux minutes la première fois, dix secondes ensuite.</p></div>
+    <div class="etapes">
+      <div class="etape"><h3>Lance XendMe sur le PC</h3><p>Double-clique sur le fichier téléchargé. Une page s'ouvre avec un QR code.</p></div>
+      <div class="etape"><h3>Scanne avec ton téléphone</h3><p>L'appareil photo suffit, sur le même Wi‑Fi que le PC. La page d'envoi s'ouvre dans le navigateur.</p></div>
+      <div class="etape"><h3>Choisis tes vidéos</h3><p>Elles arrivent dans le dossier Vidéos du PC, avec une barre de progression pour chacune.</p></div>
+    </div>
+  </section>
+
+  <section class="cadre" id="prix">
+    <div class="entete-section"><h2>Combien ça coûte</h2></div>
+    <div class="prix">
+      <div class="montant">0 €<small>pour toujours</small></div>
+      <ul class="liste-coches"><li>Logiciel complet, sans version payante</li><li>Pas d'abonnement, pas de publicité</li><li>Code ouvert sous licence Apache 2.0</li></ul>
+    </div>
+  </section>
+
+  <section class="cadre" id="telecharger">
+    <div class="entete-section"><h2>Télécharger XendMe</h2><p>Un seul fichier, rien d'autre à installer. Sur le téléphone, rien à installer non plus.</p></div>
+    <div class="telecharger">
+      <div class="systeme">
+        <h3>Windows 10 et 11</h3>
+        <p class="note">Double-clique sur xendme-windows-amd64.exe : la fenêtre de XendMe s'ouvre dans ton navigateur.</p>
+        <div class="boutons"><a class="bouton plein" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-windows-amd64.exe">Télécharger (.exe)</a></div>
+        <p class="note">Windows affiche « Windows a protégé votre ordinateur » parce que XendMe n'est pas signé par un éditeur payant : clique sur « Informations complémentaires » puis « Exécuter quand même ». Au premier lancement, autorise XendMe sur les réseaux privés.</p>
+      </div>
+      <div class="systeme">
+        <h3>Ubuntu, Debian</h3>
+        <p class="note">Paquet .deb avec une entrée dans le menu des applications.</p>
+        <div class="boutons">
+          <a class="bouton plein" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-linux-amd64.deb">Télécharger (.deb) (x86-64)</a>
+          <a class="bouton leger" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-linux-arm64.deb">ARM64</a>
+        </div>
+        <p class="note">Puis : <code>sudo apt install ./xendme-linux-amd64.deb</code></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cadre" id="questions">
+    <div class="entete-section"><h2>Questions et réponses</h2></div>
+    <div class="questions"><details><summary>C'est vraiment gratuit ?</summary><p>Oui. XendMe est open source (licence Apache 2.0) et ne coûte rien : pas d'abonnement, pas de version payante, pas de publicité.</p></details><details><summary>Mes vidéos passent-elles par Internet ?</summary><p>Non. Elles vont directement du téléphone au PC, par ton Wi‑Fi. Aucun serveur ne les voit passer, et XendMe ne collecte aucune donnée.</p></details><details><summary>Faut-il installer une application sur le téléphone ?</summary><p>Non. Le QR code ouvre une page dans le navigateur du téléphone (Safari sur iPhone, Chrome sur Android). C'est tout.</p></details><details><summary>L'iPhone garde-t-il la qualité de mes vidéos ?</summary><p>Oui, XendMe ne touche pas au fichier. Si iOS te propose une taille ou un format au moment de choisir, prends « Taille réelle » ou « Actuel » : c'est ce qui garde la qualité d'origine.</p></details><details><summary>Et si le Wi‑Fi coupe pendant l'envoi ?</summary><p>L'envoi reprend tout seul là où il s'était arrêté, sans tout renvoyer. Garde juste l'écran du téléphone allumé.</p></details><details><summary>Il faut être sur le même Wi‑Fi ?</summary><p>Oui, le téléphone et le PC doivent être sur le même réseau. Utilise XendMe sur un Wi‑Fi de confiance (maison, bureau) : sur un Wi‑Fi public, un voisin de réseau pourrait voir les fichiers.</p></details><details><summary>Pourquoi Windows affiche un avertissement ?</summary><p>Parce que XendMe n'est pas signé par un certificat payant. Clique sur « Informations complémentaires » puis « Exécuter quand même ». Le code est public sur GitHub : tu peux vérifier ce qu'il fait.</p></details><details><summary>Et sur Mac ?</summary><p>Pas encore. XendMe existe pour Windows et Linux ; une version Mac viendra si elle est demandée.</p></details></div>
+  </section>
+
+  <section class="cadre fin">
+    <h2>Envoie ta prochaine vidéo en qualité d'origine</h2>
+    <div class="actions"><a class="bouton plein grand" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-windows-amd64.exe">Télécharger pour Windows</a>
+      <a class="bouton leger grand" href="https://github.com/rogerfarolix/xendme">Voir le code sur GitHub</a></div>
+    <p>Gratuit et open source. Une étoile sur GitHub aide d'autres créateurs à le trouver.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="cadre">
+    <div class="colonnes">
+      <div><a class="logo" href="/"><img src="/favicon.svg" alt="" width="26" height="26">XendMe</a>
+        <p class="doux" style="margin-top:12px;max-width:300px">Tes vidéos du téléphone au PC, et l'inverse, en qualité d'origine.</p></div>
+      <div><h4>Produit</h4><ul><li><a href="#comment">Comment ça marche</a></li><li><a href="#telecharger">Télécharger</a></li><li><a href="#questions">Questions</a></li></ul></div>
+      <div><h4>Projet</h4><ul><li><a href="https://github.com/rogerfarolix/xendme">GitHub</a></li><li><a href="https://github.com/rogerfarolix/xendme/blob/main/LICENSE">Licence Apache 2.0</a></li><li><a href="https://github.com/rogerfarolix/xendme/releases">Versions</a></li><li><a href="https://github.com/rogerfarolix/xendme/blob/main/docs/PREMIER_ENVOI.md">Guide du premier envoi</a></li></ul></div>
+      <div><h4>Langue</h4><ul><li><a href="/" data-langue="fr" hreflang="fr">Français</a></li><li><a href="/en/" data-langue="en" hreflang="en">English</a></li><li><a href="https://roger.nealix.org">Contact</a></li></ul></div>
+    </div>
+    <div class="bas"><span>© 2026 Roger Gnanih. XendMe est open source.</span><span>Ce site n'utilise ni cookie ni mesure d'audience.</span></div>
+  </div>
+</footer>
+<script src="/langue.js"></script>
+</body>
+</html>
