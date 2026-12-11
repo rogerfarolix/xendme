@@ -78,3 +78,17 @@ Roger). Les comptes rendus ci-dessous gardent l'ancien nom.
   Vérifié en local : compilation croisée des quatre cibles (Windows, Linux amd64 et arm64, macOS arm64), YAML
   valide ; dans un conteneur Ubuntu 24.04, `.deb` construit par le script, installé avec apt, `relais -version`,
   envoi de 50 Mo reçu avec SHA-256 identique et date d'origine conservée, aucun reste après SIGTERM.
+
+## Version 1.1 (conception : `docs/superpowers/specs/2026-12-11-v1.1-design.md`)
+
+- [ ] **8. Propositions de design** : 3 ou 4 propositions animées (PC et téléphone) côte à côte, choix de Roger.
+- [ ] **9. Application Windows** : fenêtre native WebView2, sans console, retour au navigateur si WebView2 manque.
+- [ ] **10. Interface retenue** : codée sur les pages PC et téléphone, français et anglais, animations sobres.
+- [ ] **11. Qualité prouvée** : empreinte SHA-256 calculée par le téléphone, vérifiée par le PC, affichée des deux côtés.
+- [ ] **12. Vidéos iPhone d'origine** : test réel « Photothèque » contre « Choisir un fichier » avec Roger, consigne
+  mise à jour, release 1.1.
+
+## Version 2 (cadrage la semaine du 14/12/2026)
+
+Application web installable xendme.nealix.org, envoi entre deux appareils quelconques sur le même Wi-Fi (WebRTC,
+fichiers en direct), service de mise en relation sur le VPS, application PC branchée dessus.
