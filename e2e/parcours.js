@@ -61,7 +61,7 @@ function sha256(f) {
   await page.waitForSelector('text=identique à l\'original', { timeout: 30 * 60 * 1000 });
   const duree = (Date.now() - debut) / 1000;
   await capture(`telephone-${nomCapture}-recu.png`);
-  const nomRecu = (await page.textContent('.etat.ok')).replace(/^.*: /, '').trim();
+  const nomRecu = await page.getAttribute('.etat.ok', 'data-nom');
 
   const pc = await (await nav.newContext({ locale: 'fr-FR', viewport: { width: 1100, height: 900 } })).newPage();
   await pc.goto(urlPC);

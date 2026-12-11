@@ -137,6 +137,7 @@ func (s *Serveur) HandlerTelephone() http.Handler {
 	mux.HandleFunc("GET /api/envois/{id}", s.etatEnvoi)
 	mux.HandleFunc("PUT /api/envois/{id}", s.morceau)
 	mux.HandleFunc("GET /api/partages", s.partagesTelephone)
+	mux.HandleFunc("GET /api/infos", s.infos)
 	mux.HandleFunc("GET /partages/{id}/{nom}", s.telecharger)
 	mux.Handle("GET /", statique())
 	suivi := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -254,6 +255,15 @@ func (s *Serveur) etat(w http.ResponseWriter, r *http.Request) {
 	repondreJSON(w, http.StatusOK, map[string]any{"url": s.urlTel, "dossier": dossier, "recus": recus, "enCours": enCours,
 		"partages": s.listePartages(), "libre": espaceLibre(dossier), "totalRecus": total,
 		"telephone": time.Since(time.UnixMilli(s.contact.Load())) < 6*time.Second})
+}
+
+// infos donne au téléphone le nom du PC, pour afficher « Connecté à ... ». Rien d'autre.
+func (s *Serveur) infos(w http.ResponseWriter, r *http.Request) {
+	nom, err := os.Hostname()
+	if err != nil || nom == "" {
+		nom = "PC"
+	}
+	repondreJSON(w, http.StatusOK, map[string]string{"pc": nom})
 }
 
 func (s *Serveur) changerDossier(w http.ResponseWriter, r *http.Request) {

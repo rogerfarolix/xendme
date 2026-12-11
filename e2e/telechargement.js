@@ -30,6 +30,7 @@ const sha256 = f => new Promise((ok, ko) => {
   let enCapture = false; // la capture de Playwright sous WebKit injecte un style que la CSP refuse (voir parcours.js)
   page.on('console', m => { if (m.type() === 'error' && !enCapture) erreurs.push(m.text()); });
   await page.goto(urlTel);
+  await page.click('#ongletRecevoir');
   const lien = page.locator('.fichier', { hasText: nom }).getByText('Télécharger');
   await lien.waitFor();
   const nomCapture = appareil.replace(/\W+/g, '-').toLowerCase() + (process.env.MOTEUR ? '-' + process.env.MOTEUR : '');

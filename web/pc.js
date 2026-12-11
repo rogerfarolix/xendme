@@ -2,11 +2,23 @@ const recus = document.getElementById('recus');
 const enCours = document.getElementById('enCours');
 const form = document.getElementById('formDossier');
 const champ = document.getElementById('champDossier');
-let vus = -1, dossier = '', sigPartages = null;
+const carte3d = document.getElementById('carte3d');
+let vus = -1, dossier = '', sigPartages = null, telephoneAvant = false;
+const chronos = new Map(); // vitesse de chaque envoi en cours, par nom
+
+document.querySelector('.verso .coche').insertAdjacentHTML('beforeend', ICONE_COCHE);
 
 function heure(iso) {
   return new Date(iso).toLocaleTimeString(langue, { hour: '2-digit', minute: '2-digit' });
 }
+
+// La carte QR se retourne quand un téléphone se connecte, et revient sur demande.
+function retourner(versConnecte) {
+  carte3d.classList.toggle('retournee', versConnecte);
+  carte3d.querySelector('.verso').setAttribute('aria-hidden', String(!versConnecte));
+  carte3d.querySelector('.recto').setAttribute('aria-hidden', String(versConnecte));
+}
+document.getElementById('revoirQR').onclick = () => retourner(false);
 
 async function rafraichir() {
   let e;
@@ -24,34 +36,41 @@ async function rafraichir() {
   const statut = document.getElementById('statut');
   statut.textContent = t(e.telephone ? 'pc.connecte' : 'pc.attente');
   statut.className = 'statut' + (e.telephone ? ' ok' : '');
+  if (e.telephone && !telephoneAvant) retourner(true);
+  telephoneAvant = e.telephone;
 
   dossier = e.dossier;
   document.getElementById('dossier').textContent = e.dossier;
+  document.getElementById('dossier').title = e.dossier;
   const libre = document.getElementById('libre');
   libre.hidden = e.libre < 0;
   libre.textContent = t(e.libre < 1e9 ? 'pc.peuDePlace' : 'pc.libre', { taille: taille(e.libre) });
   libre.className = 'libre' + (e.libre >= 0 && e.libre < 1e9 ? ' ko' : '');
 
   enCours.replaceChildren(...e.enCours.map(f => {
+    if (!chronos.has(f.nom)) chronos.set(f.nom, new Chrono());
+    const v = chronos.get(f.nom).mesure(f.recu);
     const d = carte(f.nom, taille(f.recu) + ' / ' + taille(f.taille));
-    barre(d, f.recu / f.taille);
+    d.style.animation = 'none';
+    progression(d, f.recu / f.taille, v > 0 ? debit(v) + '  ' + t('temps.reste', { duree: duree((f.taille - f.recu) / v) }) : '');
     return d;
   }));
 
   if (e.totalRecus !== vus) {
+    const premier = vus < 0;
+    const avant = Math.max(vus, 0);
     vus = e.totalRecus;
     recus.replaceChildren();
     if (!vus) recus.append(vide(t('pc.aucun')));
-    for (const f of [...e.recus].reverse()) {
-      const d = carte(f.nom, taille(f.taille) + ' · ' + heure(f.quand));
-      if (f.verifie) {
-        const v = document.createElement('div');
-        v.className = 'etat ' + (f.verifie === 'identique' ? 'ok' : 'ko');
-        v.textContent = t(f.verifie === 'identique' ? 'pc.identique' : 'pc.different');
-        d.append(v);
-      }
+    const liste = [...e.recus].reverse();
+    liste.forEach((f, i) => {
+      const d = carte(f.nom, taille(f.taille), heure(f.quand));
+      if (f.verifie) d.append(badge(t(f.verifie === 'identique' ? 'pc.identique' : 'pc.different'), f.verifie === 'identique'));
+      // Les fichiers arrivés depuis le dernier passage entrent avec leur pastille animée.
+      if (!premier && i < vus - avant) d.classList.add('nouveau');
+      else d.style.animation = 'none';
       recus.append(d);
-    }
+    });
   }
 
   const sig = e.partages.map(p => p.id).join(',');

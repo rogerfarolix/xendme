@@ -3,58 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark">
 <title>XendMe</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="app.css">
 </head>
 <body class="pc">
-<main>
-  <p class="bandeau" id="bandeau" role="alert" hidden></p>
-  <div class="colonnes">
-    <section>
-      <p class="marque">XendMe</p>
-      <h1 data-t="pc.scanne"></h1>
-      <p class="note" data-t="pc.reseau"></p>
-      <div class="qr"><img src="qr.svg" alt=""></div>
-      <p class="statut" id="statut" aria-live="polite"></p>
-      <details>
-        <summary data-t="pc.aide"></summary>
-        <ol>
-          <li data-t="pc.aide1"></li>
-          <li data-t="pc.aide2"></li>
-          <li data-t="pc.aide3"></li>
-        </ol>
-        <div class="url" id="url"></div>
-        <p class="note confiance" data-t="pc.aide4"></p>
-      </details>
-    </section>
+<header class="barre-haut">
+  <div class="logo"><img src="logo.svg" alt="" width="28" height="28">XendMe</div>
+  <p class="statut" id="statut" aria-live="polite"></p>
+</header>
+<p class="bandeau" id="bandeau" role="alert" hidden></p>
 
-    <section>
-      <h2 data-t="pc.recus"></h2>
-      <div class="chemin">
-        <div class="texte" id="dossier"></div>
-        <button class="petit" id="ouvrir" type="button" data-t="pc.ouvrir"></button>
-        <button class="petit secondaire" id="changer" type="button" data-t="pc.changer"></button>
+<main class="pc-grille">
+  <section class="appairage">
+    <div class="carte3d" id="carte3d">
+      <div class="carte3d-interieur">
+        <div class="face recto"><div class="qr"><img src="qr.svg" alt="QR code"></div></div>
+        <div class="face verso" aria-hidden="true">
+          <div class="coche"></div>
+          <h2 data-t="pc.connecteTitre"></h2>
+          <p data-t="pc.connecteTexte"></p>
+          <button class="petit" id="revoirQR" type="button" data-t="pc.revoirQR"></button>
+        </div>
       </div>
-      <form id="formDossier" class="formDossier" hidden>
-        <input id="champDossier" type="text" spellcheck="false" autocomplete="off" aria-labelledby="changer">
-        <button class="petit" type="submit" data-t="pc.enregistrer"></button>
-      </form>
-      <p class="note ko" id="dossierKo" data-t="pc.dossierko" hidden></p>
-      <p class="libre" id="libre"></p>
-      <div id="enCours"></div>
-      <div id="recus" aria-live="polite"></div>
+    </div>
+    <h1 data-t="pc.scanne"></h1>
+    <p data-t="pc.reseau"></p>
+    <details>
+      <summary data-t="pc.aide"></summary>
+      <ol>
+        <li data-t="pc.aide1"></li>
+        <li data-t="pc.aide2"></li>
+        <li data-t="pc.aide3"></li>
+      </ol>
+      <div class="url" id="url"></div>
+      <p class="confiance" data-t="pc.aide4"></p>
+    </details>
+  </section>
 
-      <h2 data-t="pc.versTel"></h2>
-      <label class="depot" id="depot">
-        <span data-t="pc.glisse"></span>
-        <span class="petit" data-t="pc.ajouter"></span>
-        <input id="ajout" type="file" multiple accept="video/*,image/*">
-      </label>
-      <div id="partages"></div>
-    </section>
-  </div>
+  <section class="flux">
+    <div class="entete-flux"><h2 data-t="pc.recus"></h2><span class="libre" id="libre"></span></div>
+    <div class="dossier">
+      <span class="texte" id="dossier"></span>
+      <button class="petit" id="ouvrir" type="button" data-t="pc.ouvrir"></button>
+      <button class="petit secondaire" id="changer" type="button" data-t="pc.changer"></button>
+    </div>
+    <form id="formDossier" class="formDossier" hidden>
+      <input id="champDossier" type="text" spellcheck="false" autocomplete="off" aria-labelledby="changer">
+      <button class="petit" type="submit" data-t="pc.enregistrer"></button>
+    </form>
+    <p class="note ko" id="dossierKo" data-t="pc.dossierko" hidden></p>
+    <div id="enCours" aria-live="polite"></div>
+    <div id="recus"></div>
+
+    <h2 data-t="pc.versTel"></h2>
+    <label class="depot" id="depot">
+      <span data-t="pc.glisse"></span>
+      <span class="petit" data-t="pc.ajouter"></span>
+      <input id="ajout" type="file" multiple accept="video/*,image/*">
+    </label>
+    <div id="partages"></div>
+  </section>
 </main>
+
+<div class="voile" id="voile" hidden>
+  <div class="voile-cadre">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>
+    <p data-t="pc.lache"></p>
+  </div>
+</div>
 <script src="i18n.js"></script>
 <script src="commun.js"></script>
 <script src="pc.js"></script>

@@ -97,3 +97,20 @@ func TestPagePCSeulementParSonHote(t *testing.T) {
 		t.Fatalf("code téléphone sur le PC : %d", r.StatusCode)
 	}
 }
+
+func TestInfosDuPCPourLeTelephone(t *testing.T) {
+	s, ts, _ := nouveauTest(t)
+	r, err := http.Get(ts.URL + "/" + s.CodeTelephone() + "/api/infos")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var infos map[string]string
+	json.NewDecoder(r.Body).Decode(&infos)
+	if r.StatusCode != 200 || infos["pc"] == "" {
+		t.Fatalf("infos : %d %v", r.StatusCode, infos)
+	}
+	// Rien de plus que le nom : ni dossier, ni chemin.
+	if len(infos) != 1 {
+		t.Fatalf("infos en trop : %v", infos)
+	}
+}

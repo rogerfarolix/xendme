@@ -1,18 +1,25 @@
 // Dépôt de fichiers sur la page du PC pour les rendre visibles sur le téléphone.
 const depot = document.getElementById('depot');
 const ajout = document.getElementById('ajout');
+const voile = document.getElementById('voile');
 const zonePartages = document.getElementById('partages');
 const enAjout = new Map();
 const erreursAjout = [];
-let derniers = [];
+let derniers = [], profondeur = 0;
 
 ajout.addEventListener('change', () => { deposer([...ajout.files]); ajout.value = ''; });
-['dragenter', 'dragover'].forEach(ev => depot.addEventListener(ev, e => { e.preventDefault(); depot.classList.add('survol'); }));
-['dragleave', 'drop'].forEach(ev => depot.addEventListener(ev, e => { e.preventDefault(); depot.classList.remove('survol'); }));
-depot.addEventListener('drop', e => deposer([...e.dataTransfer.files]));
-// Un fichier lâché à côté de la zone ne doit pas remplacer la page.
-window.addEventListener('dragover', e => e.preventDefault());
-window.addEventListener('drop', e => e.preventDefault());
+
+// Glisser un fichier n'importe où sur la fenêtre affiche la grande zone de dépôt.
+const avecFichiers = e => [...(e.dataTransfer?.types || [])].includes('Files');
+window.addEventListener('dragenter', e => { if (!avecFichiers(e)) return; e.preventDefault(); profondeur++; voile.hidden = false; });
+window.addEventListener('dragover', e => { e.preventDefault(); });
+window.addEventListener('dragleave', e => { if (!avecFichiers(e)) return; if (--profondeur <= 0) { profondeur = 0; voile.hidden = true; } });
+window.addEventListener('drop', e => {
+  e.preventDefault();
+  profondeur = 0;
+  voile.hidden = true;
+  if (e.dataTransfer?.files?.length) deposer([...e.dataTransfer.files]);
+});
 
 function raisonAjout(statut) {
   return { 415: t('err.type'), 413: t('err.taille'), 507: t('err.disque') }[statut] || t('err.inconnue');
@@ -45,20 +52,19 @@ function afficherPartages(liste) {
   const cartes = [];
   for (const er of erreursAjout) {
     const d = carte(er.nom);
-    const s = document.createElement('div');
-    s.className = 'etat ko';
-    s.textContent = t('tel.echec', { raison: er.raison });
-    d.append(s);
+    d.append(badge(t('tel.echec', { raison: er.raison }), false));
     cartes.push(d);
   }
   for (const a of enAjout.values()) {
     const d = carte(a.nom, t('pc.ajoutEnCours'));
+    d.style.animation = 'none';
     barre(d, a.fait / a.taille);
     cartes.push(d);
   }
   for (const p of derniers) {
-    const d = carte(p.nom, taille(p.taille) + ' · ' + t('pc.dispo'));
+    const d = carte(p.nom, taille(p.taille), t('pc.dispo'));
     d.classList.add('ligne');
+    d.style.animation = 'none';
     const b = document.createElement('button');
     b.className = 'petit secondaire';
     b.textContent = t('pc.retirer');

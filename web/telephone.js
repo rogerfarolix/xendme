@@ -5,24 +5,59 @@ const choix = document.getElementById('choix');
 const liste = document.getElementById('liste');
 if (/iPhone|iPad|iPod/.test(navigator.userAgent)) document.getElementById('ios').hidden = false;
 
+// Onglets Envoyer / Recevoir.
+function montrer(onglet) {
+  for (const [bouton, panneau] of [['ongletEnvoyer', 'panneauEnvoyer'], ['ongletRecevoir', 'panneauRecevoir']]) {
+    const actif = bouton === onglet;
+    document.getElementById(bouton).setAttribute('aria-selected', String(actif));
+    document.getElementById(panneau).hidden = !actif;
+  }
+}
+document.getElementById('ongletEnvoyer').onclick = () => montrer('ongletEnvoyer');
+document.getElementById('ongletRecevoir').onclick = () => montrer('ongletRecevoir');
+let envoisEnCours = 0;
+
 choix.addEventListener('change', async () => {
   const files = [...choix.files];
   choix.value = '';
   const lignes = files.map(ligne);
+  envoisEnCours++;
   for (let i = 0; i < files.length; i++) await envoyer(files[i], lignes[i]);
+  envoisEnCours--;
 });
 
 function ligne(f) {
   const d = carte(f.name, taille(f.size));
-  barre(d, 0);
+  const chrono = new Chrono();
+  progression(d, 0, '');
   const etat = document.createElement('div');
   etat.className = 'etat';
   etat.textContent = t('tel.attente');
   d.append(etat);
   liste.append(d);
   return {
-    avancer(n) { barre(d, n / f.size); },
+    avancer(n) {
+      const v = chrono.mesure(n);
+      progression(d, n / f.size, v > 0 ? debit(v) + '  ' + t('temps.reste', { duree: duree((f.size - n) / v) }) : '');
+    },
     etat(texte, classe) { etat.className = 'etat' + (classe ? ' ' + classe : ''); etat.textContent = texte; },
+    // fin : remplace la progression par la pastille finale.
+    fin(texte, ok, nomFinal) {
+      d.querySelector('.progression')?.remove();
+      d.querySelector('.barre')?.remove();
+      etat.remove();
+      const b = badge(texte, ok);
+      b.classList.add('etat', ok ? 'ok' : 'ko');
+      b.dataset.nom = nomFinal; // nom sous lequel le PC a enregistré le fichier
+      d.classList.add('nouveau');
+      if (nomFinal && nomFinal !== f.name) {
+        const r = document.createElement('div');
+        r.className = 'detail';
+        r.textContent = t('tel.renomme', { nom: nomFinal });
+        d.firstChild.append(r);
+      }
+      d.append(b);
+    },
   };
 }
 
@@ -56,9 +91,9 @@ async function envoyer(f, l) {
   let hache = 0;
   const afficher = n => l.avancer(n);
   const finir = r => {
-    if (r.verifie === 'identique') l.etat(t('tel.identique', { nom: r.nom }), 'ok');
-    else if (r.verifie === 'different') l.etat(t('tel.different', { nom: r.nom }), 'ko');
-    else l.etat(t('tel.recu', { nom: r.nom }), 'ok');
+    if (r.verifie === 'identique') l.fin(t('tel.identique'), true, r.nom);
+    else if (r.verifie === 'different') l.fin(t('tel.different'), false, r.nom);
+    else l.fin(t('tel.recu'), true, r.nom);
   };
   // rattraper fait passer dans le calcul les octets [hache, jusqua) lus sur le téléphone (après une reprise).
   async function rattraper(jusqua) {

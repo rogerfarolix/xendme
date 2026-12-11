@@ -2,23 +2,34 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
 <title>XendMe</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="app.css">
 </head>
-<body>
+<body class="telephone">
+<header class="barre-haut">
+  <div class="logo"><img src="logo.svg" alt="" width="28" height="28">XendMe</div>
+  <p class="statut ok" id="connexion"></p>
+</header>
+<p class="bandeau" id="bandeau" role="alert" hidden></p>
+<div class="onglets" role="tablist">
+  <button role="tab" id="ongletEnvoyer" aria-selected="true" aria-controls="panneauEnvoyer" data-t="tel.ongletEnvoyer"></button>
+  <button role="tab" id="ongletRecevoir" aria-selected="false" aria-controls="panneauRecevoir"><span data-t="tel.ongletRecevoir"></span><span class="compteur" id="compteur" hidden></span></button>
+</div>
 <main>
-  <p class="bandeau" id="bandeau" role="alert" hidden></p>
-  <h1 data-t="tel.titre">Envoyer vers le PC</h1>
-  <p data-t="tel.intro"></p>
-  <label class="bouton"><span data-t="tel.choisir">Choisir des vidéos</span><input id="choix" type="file" multiple accept="video/*,image/*"></label>
-  <p class="note" id="ios" data-t="tel.ios" hidden></p>
-  <div id="liste" aria-live="polite"></div>
-
-  <section id="blocPC" hidden>
-    <h2 data-t="tel.duPC"></h2>
-    <p class="note" id="aideTelechargement"></p>
+  <section id="panneauEnvoyer" role="tabpanel" aria-labelledby="ongletEnvoyer">
+    <h1 data-t="tel.titre">Envoyer vers le PC</h1>
+    <p data-t="tel.intro"></p>
+    <label class="bouton"><span data-t="tel.choisir">Choisir des vidéos</span><input id="choix" type="file" multiple accept="video/*,image/*"></label>
+    <details class="astuce" id="ios" hidden><summary data-t="tel.iosTitre"></summary><p data-t="tel.ios"></p></details>
+    <div id="liste" aria-live="polite"></div>
+  </section>
+  <section id="panneauRecevoir" role="tabpanel" aria-labelledby="ongletRecevoir" hidden>
+    <h1 data-t="tel.duPC"></h1>
+    <p id="aideTelechargement"></p>
     <div id="partages"></div>
   </section>
 </main>
