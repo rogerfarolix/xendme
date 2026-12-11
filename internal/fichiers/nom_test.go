@@ -18,6 +18,10 @@ func TestNomSur(t *testing.T) {
 		"..mov":                      "fichier.mov",
 		"CON.mp4":                    "fichier.mp4",
 		"lpt1.jpg":                   "fichier.jpg",
+		"NUL.x.mp4":                  "fichier.mp4",
+		"com0.mov":                   "fichier.mov",
+		"aux .tar.png":               "fichier.png",
+		"console.mp4":                "console.mp4",
 		"  clip .mp4 ":               "clip.mp4",
 		"nul\x00.mov":                "nul_.mov",
 	}

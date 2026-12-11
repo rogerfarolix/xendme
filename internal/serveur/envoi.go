@@ -32,18 +32,40 @@ import (
 const (
 	morceauMax     = 64 << 20 // taille maximale d'un morceau accepté
 	envoisOuverts  = 200      // envois inachevés simultanés au plus, pour borner la mémoire
+	envoisMax      = 20000    // envois au total dans une session (terminés compris)
 	longueurNomMax = 1024
-	margeDisque    = 256 << 20 // on garde toujours au moins 256 Mo libres sur le disque du PC
+	margeDisque    = 256 << 20        // on garde toujours au moins 256 Mo libres sur le disque du PC
+	dureeAbandon   = 30 * time.Minute // un envoi sans aucune activité pendant ce temps est effacé
+	dureeSouvenir  = 10 * time.Minute // un envoi terminé reste consultable (reprise d'une réponse perdue)
 )
+
+// elaguer oublie les envois terminés depuis longtemps et efface les envois abandonnés.
+// Appelé avec s.mu verrouillé.
+func (s *Serveur) elaguer() {
+	maintenant := time.Now().UnixMilli()
+	for id, e := range s.envois {
+		inactif := time.Duration(maintenant-e.activite.Load()) * time.Millisecond
+		switch {
+		case e.fini && inactif > dureeSouvenir:
+			delete(s.envois, id)
+		case !e.fini && inactif > dureeAbandon && e.ecriture.TryLock():
+			delete(s.envois, id)
+			delete(s.parCle, e.cle)
+			os.Remove(e.partiel)
+			e.ecriture.Unlock()
+		}
+	}
+}
 
 type envoi struct {
 	id, cle, nom, dossier, partiel string
 	taille                         int64
 	modifie                        time.Time
 	recu                           atomic.Int64
-	ecriture                       sync.Mutex // un seul morceau à la fois
-	fini                           bool       // protégé par Serveur.mu
-	nomFinal                       string     // protégé par Serveur.mu
+	ecriture                       sync.Mutex   // un seul morceau à la fois
+	fini                           bool         // protégé par Serveur.mu
+	nomFinal                       string       // protégé par Serveur.mu
+	activite                       atomic.Int64 // dernière écriture ou création (Unix ms)
 }
 
 func (e *envoi) recuLu() int64 { return e.recu.Load() }
@@ -73,15 +95,22 @@ func (s *Serveur) creerEnvoi(w http.ResponseWriter, r *http.Request) {
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.elaguer()
 	if e, ok := s.parCle[cle]; ok && !e.fini {
+		e.activite.Store(time.Now().UnixMilli())
 		repondreJSON(w, http.StatusOK, map[string]any{"id": e.id, "recu": e.recuLu()})
 		return
 	}
-	if libre := espaceLibre(s.dossier); libre >= 0 && libre < d.Taille+margeDisque {
+	// Place nécessaire : ce fichier plus ce qui reste à recevoir pour les envois déjà ouverts.
+	reserve := d.Taille + margeDisque
+	for _, e := range s.parCle {
+		reserve += e.taille - e.recuLu()
+	}
+	if libre := espaceLibre(s.dossier); libre >= 0 && libre < reserve {
 		repondreErreur(w, http.StatusInsufficientStorage, "disque plein")
 		return
 	}
-	if len(s.parCle) >= envoisOuverts {
+	if len(s.parCle) >= envoisOuverts || len(s.envois) >= envoisMax {
 		repondreErreur(w, http.StatusTooManyRequests, "trop d'envois en cours")
 		return
 	}
@@ -103,6 +132,7 @@ func (s *Serveur) creerEnvoi(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	f.Close()
+	e.activite.Store(time.Now().UnixMilli())
 	s.envois[e.id] = e
 	s.parCle[cle] = e
 	repondreJSON(w, http.StatusCreated, map[string]any{"id": e.id, "recu": 0})
@@ -143,7 +173,7 @@ func (s *Serveur) morceau(w http.ResponseWriter, r *http.Request) {
 	n := r.ContentLength
 	recu := e.recuLu()
 	switch {
-	case err != nil || errCRC != nil || n <= 0 || n > morceauMax || debut+n > e.taille:
+	case err != nil || errCRC != nil || debut < 0 || n <= 0 || n > morceauMax || debut+n > e.taille:
 		repondreErreur(w, http.StatusBadRequest, "morceau refusé")
 		return
 	case debut != recu:
@@ -151,6 +181,13 @@ func (s *Serveur) morceau(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	e.activite.Store(time.Now().UnixMilli())
+	defer func() { e.activite.Store(time.Now().UnixMilli()) }()
+	// La place a été réservée à la création, mais le disque a pu se remplir depuis (autre programme).
+	if libre := espaceLibre(e.dossier); libre >= 0 && libre < n+margeDisque {
+		repondreErreur(w, http.StatusInsufficientStorage, "disque plein")
+		return
+	}
 	f, err := os.OpenFile(e.partiel, os.O_WRONLY, 0)
 	if err != nil {
 		repondreErreur(w, http.StatusGone, "envoi expiré")
@@ -198,6 +235,12 @@ func (s *Serveur) morceau(w http.ResponseWriter, r *http.Request) {
 func (s *Serveur) terminer(e *envoi) (string, error) {
 	dest, err := fichiers.DeplacerUnique(e.partiel, e.dossier, e.nom)
 	if err != nil {
+		// L'envoi ne pourra pas aboutir : on le libère pour qu'il ne bloque pas les suivants.
+		s.mu.Lock()
+		delete(s.parCle, e.cle)
+		delete(s.envois, e.id)
+		s.mu.Unlock()
+		os.Remove(e.partiel)
 		return "", err
 	}
 	if !e.modifie.IsZero() {

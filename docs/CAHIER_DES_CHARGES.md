@@ -35,6 +35,14 @@ Roger après l'annonce de Motivy.
 | Confidentialité | Rien ne sort du réseau local ; aucune télémétrie |
 | Sécurité | Code de session dans l'URL, écoute sur l'IP locale seulement, chemins assainis, session éphémère |
 
+## Limite connue de la version 1 : HTTP sur le réseau local
+
+Les échanges passent en HTTP, pas en HTTPS : un certificat auto-signé déclenche sur iPhone un avertissement que
+l'utilisateur ne sait pas franchir, ce qui casserait les « deux clics ». Conséquence, relevée par l'audit du
+11/12/2026 : sur un Wi-Fi ouvert ou partagé, un appareil qui écoute le réseau peut lire le code de session et les
+fichiers. Relais le dit dans l'aide de la page du PC (« Wi-Fi de confiance »). Piste de la version 2 : HTTPS avec un
+certificat dont l'empreinte est épinglée dans le QR code, ou chiffrement de bout en bout par WebRTC.
+
 ## Hors du périmètre de la version 1
 
 Comptes, historique dans le cloud, transfert à travers Internet, application mobile native, édition de vidéo.

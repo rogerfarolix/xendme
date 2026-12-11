@@ -179,6 +179,14 @@ func TestDisquePleinAnnonceAvantLEnvoi(t *testing.T) {
 	if code, _ := c.creer("petit.mov", 10, 0); code != 201 {
 		t.Fatalf("petit fichier : %d", code)
 	}
+	// Deux envois qui tiennent chacun mais pas ensemble : le second est refusé d'emblée.
+	moitie := (libre - margeDisque) * 6 / 10
+	if code, rep := c.creer("a.mov", moitie, 1); code != 201 {
+		t.Fatalf("premier gros envoi : %d %v", code, rep)
+	}
+	if code, _ := c.creer("b.mov", moitie, 2); code != 507 {
+		t.Fatalf("second gros envoi, ensemble trop gros : %d", code)
+	}
 }
 
 func TestEnvoiRefuse(t *testing.T) {

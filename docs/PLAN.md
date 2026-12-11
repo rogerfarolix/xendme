@@ -47,7 +47,19 @@ Cocher chaque jalon une fois vérifié pour de vrai, avec une ligne « Vérifié
   français, aucun tiret cadratin. Série de bout en bout rejouée après la refonte : 2 Go WebKit avec coupure,
   300 Mo Chromium avec coupure, téléchargements 300 Mo et 2 Go, SHA-256 identique partout. Captures dans
   `docs/captures/`.
-- [ ] **6. Sécurité** : revue complète (code de session en temps constant, chemins, limites, en-têtes), tests dédiés.
+- [x] **6. Sécurité** : revue complète (code de session en temps constant, chemins, limites, en-têtes), tests dédiés.
   Faire passer l'agent `auditeur-securite`.
+  Vérifié le 11/12/2026 : agent `auditeur-securite` passé sur tout le dépôt, verdict « déployable », 0 faille
+  critique ou haute, 2 moyennes et 5 basses, toutes traitées : `-ip` refuse 0.0.0.0, IPv6 et adresses publiques
+  (vérifié au lancement) ; place disque réservée pour la somme des envois ouverts et revérifiée à chaque morceau ;
+  envois abandonnés effacés après 30 min, envois terminés oubliés après 10 min, liste des reçus plafonnée à 100
+  pour la page du PC ; restes d'un Relais tué effacés au démarrage (vérifié pour de vrai) ; noms réservés Windows
+  complétés (`NUL.x`, `COM0`) ; HTTP en clair documenté comme limite de la v1 (cahier des charges et aide de la page
+  du PC « Wi-Fi de confiance »). Tests dédiés dans `internal/serveur/securite_test.go` : chemins piégés encodés,
+  en-têtes de sécurité sur toutes les réponses (404 compris), aucun CORS, page du PC refusée sous tout autre hôte,
+  noms de fichiers piégés, aucun `innerHTML` ni ressource externe dans les pages, demandes démesurées, envois
+  abandonnés, restes temporaires, plafond des reçus. `go vet` Windows et Linux, `go test ./...` vert, parcours de
+  bout en bout rejoués. Non fait : `govulncheck` (installation refusée par le mode automatique) ; seule dépendance
+  hors bibliothèque standard : `rsc.io/qr` v0.2.0.
 - [ ] **7. Livraison** : GitHub Action qui compile Windows et Linux, README avec captures, guide « premier envoi ».
   **Arrêt : publication soumise à l'accord de Roger** (nom définitif, dépôt public, release).

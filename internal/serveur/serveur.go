@@ -70,6 +70,7 @@ func Nouveau(cfg Config) (*Serveur, error) {
 		partages: map[string]*Partage{},
 	}
 	os.RemoveAll(dossierPartiel(cfg.Dossier)) // restes d'une session précédente
+	nettoyerRestes()
 	return s, nil
 }
 
@@ -98,6 +99,8 @@ func (s *Serveur) Dossier() string {
 	defer s.mu.Unlock()
 	return s.dossier
 }
+
+const recusAffiches = 100
 
 func dossierPartiel(dossier string) string { return filepath.Join(dossier, ".relais-partiel") }
 
@@ -212,7 +215,9 @@ type EnCours struct {
 
 func (s *Serveur) etat(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
-	recus := append([]Recu{}, s.recus...)
+	// Les 100 derniers suffisent à la page du PC, même après des milliers de fichiers.
+	recus := append([]Recu{}, s.recus[max(0, len(s.recus)-recusAffiches):]...)
+	total := len(s.recus)
 	enCours := []EnCours{}
 	for _, e := range s.envois {
 		if !e.fini && e.recuLu() > 0 {
@@ -222,7 +227,7 @@ func (s *Serveur) etat(w http.ResponseWriter, r *http.Request) {
 	dossier := s.dossier
 	s.mu.Unlock()
 	repondreJSON(w, http.StatusOK, map[string]any{"url": s.urlTel, "dossier": dossier, "recus": recus, "enCours": enCours,
-		"partages": s.listePartages(), "libre": espaceLibre(dossier),
+		"partages": s.listePartages(), "libre": espaceLibre(dossier), "totalRecus": total,
 		"telephone": time.Since(time.UnixMilli(s.contact.Load())) < 6*time.Second})
 }
 

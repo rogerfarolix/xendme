@@ -9,6 +9,8 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
+	"strings"
 	"time"
 
 	"relais/internal/fichiers"
@@ -37,13 +39,31 @@ func (s *Serveur) dossierPartages() (string, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.temp == "" {
-		d, err := os.MkdirTemp("", "relais-partage-")
+		// Le numéro du processus dans le nom permet de nettoyer au démarrage les restes d'un Relais tué.
+		d, err := os.MkdirTemp("", fmt.Sprintf("%s%d-", prefixeTemp, os.Getpid()))
 		if err != nil {
 			return "", err
 		}
 		s.temp = d
 	}
 	return s.temp, nil
+}
+
+const prefixeTemp = "relais-partage-"
+
+// nettoyerRestes efface les dossiers temporaires laissés par un Relais qui n'a pas pu se fermer proprement
+// (tué, plantage, coupure de courant). Ceux d'un Relais encore ouvert sont gardés.
+func nettoyerRestes() {
+	dossiers, _ := filepath.Glob(filepath.Join(os.TempDir(), prefixeTemp+"*"))
+	for _, d := range dossiers {
+		reste := strings.TrimPrefix(filepath.Base(d), prefixeTemp)
+		pidTexte, _, _ := strings.Cut(reste, "-")
+		pid, err := strconv.Atoi(pidTexte)
+		if err == nil && (pid == os.Getpid() || processusVivant(pid)) {
+			continue
+		}
+		os.RemoveAll(d)
+	}
 }
 
 func (s *Serveur) ajouterPartage(w http.ResponseWriter, r *http.Request) {
@@ -60,6 +80,10 @@ func (s *Serveur) ajouterPartage(w http.ResponseWriter, r *http.Request) {
 	dossier, err := s.dossierPartages()
 	if err != nil {
 		repondreErreur(w, http.StatusInternalServerError, "écriture impossible")
+		return
+	}
+	if libre := espaceLibre(dossier); libre >= 0 && libre < n+margeDisque {
+		repondreErreur(w, http.StatusInsufficientStorage, "disque plein")
 		return
 	}
 	p := &Partage{ID: session.Nouveau(), Nom: nom, Taille: n, Quand: time.Now()}

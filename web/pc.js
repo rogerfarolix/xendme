@@ -38,8 +38,8 @@ async function rafraichir() {
     return d;
   }));
 
-  if (e.recus.length !== vus) {
-    vus = e.recus.length;
+  if (e.totalRecus !== vus) {
+    vus = e.totalRecus;
     recus.replaceChildren();
     if (!vus) recus.append(vide(t('pc.aucun')));
     for (const f of [...e.recus].reverse()) recus.append(carte(f.nom, taille(f.taille) + ' · ' + heure(f.quand)));

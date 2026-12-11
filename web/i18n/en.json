@@ -43,5 +43,6 @@
   "pc.aide3": "You can also type this address in the phone's browser:",
   "pc.libre": "{taille} free on this disk",
   "pc.peuDePlace": "Only {taille} free on this disk: free up space or choose another folder.",
-  "pc.aucunPartage": "Added files show up on the phone with a Download button."
+  "pc.aucunPartage": "Added files show up on the phone with a Download button.",
+  "pc.aide4": "Use Relais on a trusted Wi-Fi (home, office). On public Wi-Fi, someone on the same network could see the files going through."
 }

@@ -31,8 +31,14 @@ func main() {
 	flag.Parse()
 	log.SetFlags(log.Ltime)
 
-	ip := net.ParseIP(*ipForcee)
-	if ip == nil {
+	var ip net.IP
+	if *ipForcee != "" {
+		ip = net.ParseIP(*ipForcee).To4()
+		// Jamais 0.0.0.0 ni une adresse publique : Relais ne doit être joignable que du réseau local.
+		if ip == nil || !(reseau.Privee(ip) || ip.IsLoopback()) {
+			fatal(fmt.Errorf("adresse %q refusée : donne une adresse IPv4 du réseau local (192.168..., 10..., 172.16-31...)", *ipForcee))
+		}
+	} else {
 		var err error
 		if ip, err = reseau.IPLocale(); err != nil {
 			fatal(err)

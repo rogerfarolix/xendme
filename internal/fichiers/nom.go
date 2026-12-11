@@ -25,7 +25,7 @@ var ErrType = errors.New("type de fichier refusé : vidéos et photos seulement"
 var reserves = map[string]bool{"CON": true, "PRN": true, "AUX": true, "NUL": true}
 
 func init() {
-	for i := 1; i <= 9; i++ {
+	for i := 0; i <= 9; i++ {
 		reserves[fmt.Sprintf("COM%d", i)] = true
 		reserves[fmt.Sprintf("LPT%d", i)] = true
 	}
@@ -56,7 +56,9 @@ func NomSur(nom string) (string, error) {
 	}
 	base := strings.TrimSuffix(nom, ext)
 	base = strings.Trim(base, " .")
-	if base == "" || reserves[strings.ToUpper(base)] {
+	// Windows traite « NUL.x » comme le périphérique NUL : on regarde la partie avant le premier point.
+	avantPoint, _, _ := strings.Cut(base, ".")
+	if base == "" || reserves[strings.ToUpper(strings.TrimSpace(avantPoint))] {
 		base = "fichier"
 	}
 	if r := []rune(base); len(r) > longueurMax {
