@@ -2,6 +2,7 @@
 Usage : python site/construire.py"""
 from pathlib import Path
 from string import Template
+import hashlib
 
 ICI = Path(__file__).parent
 DEPOT = "https://github.com/rogerfarolix/xendme"
@@ -59,7 +60,7 @@ MODELE = Template("""<!doctype html>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=${version_css}">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"XendMe","operatingSystem":"Windows, Linux","applicationCategory":"UtilitiesApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"license":"https://www.apache.org/licenses/LICENSE-2.0","url":"https://xendme.nealix.org/"}</script>
 </head>
 <body>
@@ -308,6 +309,10 @@ EN = dict(
     pied_copyright="© 2026 Roger Gnanih.", pied_vie_privee="This site uses no cookies and no analytics. Layout based on the free template by inkyy.com.",
 )
 
+# Empreinte de la feuille de style dans son adresse : un navigateur qui garde l'ancienne en cache
+# télécharge la nouvelle dès qu'elle change.
+VERSION_CSS = hashlib.sha256((ICI / "style.css").read_bytes()).hexdigest()[:10]
+
 COMMUN = {f"i_{n}": icone(n) for n in ("qualite", "reprise", "sens", "compte", "maison", "code")}
 COMMUN.update({f"i_{n}": icone(n, 30) for n in ("telephone", "portable", "tablette")})
 
@@ -317,7 +322,7 @@ for textes, paires, sortie in ((FR, FAQ_FR, ICI / "index.html"), (EN, FAQ_EN, IC
         brut = {k: (fr_typo(v) if k not in ("chemin", "lang", "img_pc", "img_tel") else v) for k, v in brut.items()}
         paires = [(fr_typo(q), fr_typo(r)) for q, r in paires]
     brut["faq_a"], brut["faq_b"] = faq(paires)
-    valeurs = dict(brut, depot=DEPOT, dl=DL, logo1=logo(1), logo2=logo(2), logo3=logo(3), **COMMUN)
+    valeurs = dict(brut, depot=DEPOT, dl=DL, version_css=VERSION_CSS, logo1=logo(1), logo2=logo(2), logo3=logo(3), **COMMUN)
     # « Wi-Fi » ne doit jamais être coupé en fin de ligne : trait d'union insécable.
     valeurs = {k: (v.replace("Wi-Fi", "Wi‑Fi") if isinstance(v, str) else v) for k, v in valeurs.items()}
     sortie.parent.mkdir(exist_ok=True)
