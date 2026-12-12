@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css?v=2992a86545">
+<link rel="stylesheet" href="/style.css?v=1477ec116e">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"XendMe","operatingSystem":"Windows, Linux","applicationCategory":"UtilitiesApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"license":"https://www.apache.org/licenses/LICENSE-2.0","url":"https://xendme.nealix.org/"}</script>
 </head>
 <body>
@@ -44,7 +44,7 @@
   <section class="accueil">
     <h1>Du téléphone au PC,<br>sans rien abîmer</h1>
     <p class="chapo">XendMe envoie tes vidéos de ton iPhone ou de ton Android vers ton PC, en qualité d'origine, par ton Wi‑Fi. Pas de compte, rien à installer sur le téléphone.</p>
-    <a class="bouton" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-windows-amd64.exe">Télécharger pour Windows</a>
+    <a class="bouton" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-windows-amd64.exe" data-aide="windows">Télécharger pour Windows</a>
     <p class="precision">Gratuit et open source. Windows 10 et 11, Ubuntu et Debian.</p>
     <div class="vitrine">
       <img class="courbe" src="/img/deco/courbe.svg" alt="" width="1446" height="474">
@@ -106,7 +106,7 @@
         <div class="appel-texte">
           <p class="petit-titre">Gratuit, pour toujours</p>
           <h2>Envoie ta prochaine vidéo en qualité d'origine</h2>
-          <a class="bouton noir" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-windows-amd64.exe">Télécharger pour Windows</a>
+          <a class="bouton noir" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-windows-amd64.exe" data-aide="windows">Télécharger pour Windows</a>
         </div>
         <img class="carte-monde" src="/img/deco/carte.svg" alt="" width="554" height="369">
       </div>
@@ -122,7 +122,7 @@
     <div class="texte">
       <h2>Télécharger XendMe</h2>
       <p class="intro">Un seul fichier, rien d'autre à installer. Sur le téléphone, rien à installer non plus.</p>
-      <a class="ligne" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-windows-amd64.exe"><span>Windows 10 et 11</span><span class="ext">.exe</span></a>
+      <a class="ligne" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-windows-amd64.exe" data-aide="windows"><span>Windows 10 et 11</span><span class="ext">.exe</span></a>
       <a class="ligne" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-linux-amd64.deb"><span>Ubuntu, Debian (x86-64)</span><span class="ext">.deb</span></a>
       <a class="ligne" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-linux-arm64.deb"><span>Ubuntu, Debian (ARM64)</span><span class="ext">.deb</span></a>
       <div class="note">
@@ -157,6 +157,66 @@
     <a class="rond" href="https://github.com/rogerfarolix/xendme" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg></a>
   </div>
 </footer>
+<dialog class="aide" id="aideWindows" aria-labelledby="aideTitre">
+<div class="aide-boite">
+  <div class="aide-tete">
+    <div><p class="aide-sur">Téléchargement lancé</p><h2 id="aideTitre">Ouvrir XendMe en 4 clics</h2></div>
+    <button class="fermer" type="button" data-fermer aria-label="Fermer"><span aria-hidden="true"></span></button>
+  </div>
+  <ol class="aide-points" aria-hidden="true"><li class="actif"></li><li></li><li></li><li></li></ol>
+
+  <section class="etape-aide actif" data-etape="1">
+    <h3><span class="num">1</span>Ouvre le fichier téléchargé</h3>
+    <p>Clique sur xendme-windows-amd64.exe en haut à droite du navigateur, ou dans ton dossier Téléchargements.</p>
+    <div class="ecran-win telechargements">
+      <div class="dl-ligne"><span class="dl-icone"></span><div><b>xendme-windows-amd64.exe</b><small>n'est pas couramment téléchargé</small></div><span class="dl-points cible">&middot;&middot;&middot;</span></div>
+      <div class="dl-menu"><span>Supprimer</span><span class="cible">Conserver</span><span>Signaler comme sûr</span></div>
+    </div>
+    <p class="aide-astuce">Si Edge affiche « n'est pas couramment téléchargé », clique sur les trois points puis sur « Conserver ». Le fichier est sûr : il est simplement récent et gratuit.</p>
+  </section>
+
+  <section class="etape-aide" data-etape="2">
+    <h3><span class="num">2</span>Clique sur « Informations complémentaires »</h3>
+    <p>Windows affiche un écran bleu parce que XendMe n'est pas signé par un éditeur payant. Ne clique pas sur « Ne pas exécuter » : clique sur le petit lien.</p>
+    <div class="ecran-win smartscreen">
+      <p class="ss-titre">Windows a protégé votre ordinateur</p>
+      <p class="ss-texte">Microsoft Defender SmartScreen a empêché le démarrage d'une application non reconnue. L'exécution de cette application peut présenter un risque pour votre ordinateur.</p>
+      <p class="ss-lien cible">Informations complémentaires</p>
+      <div class="ss-boutons"><span class="ss-bouton">Ne pas exécuter</span></div>
+    </div>
+  </section>
+
+  <section class="etape-aide" data-etape="3">
+    <h3><span class="num">3</span>Clique sur « Exécuter quand même »</h3>
+    <p>Un nouveau bouton apparaît en bas. Windows ne te le redemandera plus pour ce fichier.</p>
+    <div class="ecran-win smartscreen">
+      <p class="ss-titre">Windows a protégé votre ordinateur</p>
+      <p class="ss-texte">Microsoft Defender SmartScreen a empêché le démarrage d'une application non reconnue. L'exécution de cette application peut présenter un risque pour votre ordinateur.</p>
+      <p class="ss-infos">Application : xendme-windows-amd64.exe<br>Éditeur : Éditeur inconnu</p>
+      <div class="ss-boutons"><span class="ss-bouton cible">Exécuter quand même</span><span class="ss-bouton">Ne pas exécuter</span></div>
+    </div>
+  </section>
+
+  <section class="etape-aide" data-etape="4">
+    <h3><span class="num">4</span>Autorise XendMe sur ton réseau</h3>
+    <p>Au premier lancement, Windows demande si XendMe peut utiliser le réseau. Laisse « Réseaux privés » coché et clique sur « Autoriser ».</p>
+    <div class="ecran-win parefeu">
+      <p class="pf-titre">Le Pare-feu Windows Defender a bloqué certaines fonctionnalités de cette application</p>
+      <p class="pf-texte">Autoriser XendMe à communiquer sur ces réseaux :</p>
+      <p class="pf-case cible"><span class="coche"></span>Réseaux privés, tels qu'un réseau domestique ou professionnel</p>
+      <p class="pf-case"><span class="coche vide"></span>Réseaux publics, tels que ceux des aéroports et des cafés</p>
+      <div class="pf-boutons"><span class="pf-bouton bleu cible">Autoriser</span><span class="pf-bouton">Annuler</span></div>
+    </div>
+    <p class="aide-astuce">C'est tout. La fenêtre de XendMe s'ouvre avec un QR code : scanne-le avec ton téléphone.</p>
+  </section>
+
+  <div class="aide-pied">
+    <button class="secondaire" type="button" data-precedent>Précédent</button>
+    <button class="bouton" type="button" data-suivant data-fin="J'ai compris" data-suite="Suivant">Suivant</button>
+  </div>
+</div>
+</dialog>
 <script src="/langue.js"></script>
+<script src="/aide.js?v=0552f6a22e"></script>
 </body>
 </html>

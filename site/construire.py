@@ -85,7 +85,7 @@ MODELE = Template("""<!doctype html>
   <section class="accueil">
     <h1>${h1_a}<br>${h1_b}</h1>
     <p class="chapo">${chapo}</p>
-    <a class="bouton" href="${dl}xendme-windows-amd64.exe">${cta_windows}</a>
+    <a class="bouton" href="${dl}xendme-windows-amd64.exe" data-aide="windows">${cta_windows}</a>
     <p class="precision">${precision}</p>
     <div class="vitrine">
       <img class="courbe" src="/img/deco/courbe.svg" alt="" width="1446" height="474">
@@ -147,7 +147,7 @@ MODELE = Template("""<!doctype html>
         <div class="appel-texte">
           <p class="petit-titre">${appel_sur}</p>
           <h2>${h2_fin}</h2>
-          <a class="bouton noir" href="${dl}xendme-windows-amd64.exe">${cta_windows}</a>
+          <a class="bouton noir" href="${dl}xendme-windows-amd64.exe" data-aide="windows">${cta_windows}</a>
         </div>
         <img class="carte-monde" src="/img/deco/carte.svg" alt="" width="554" height="369">
       </div>
@@ -163,7 +163,7 @@ MODELE = Template("""<!doctype html>
     <div class="texte">
       <h2>${h2_dl}</h2>
       <p class="intro">${dl_intro}</p>
-      <a class="ligne" href="${dl}xendme-windows-amd64.exe"><span>Windows 10 ${et} 11</span><span class="ext">.exe</span></a>
+      <a class="ligne" href="${dl}xendme-windows-amd64.exe" data-aide="windows"><span>Windows 10 ${et} 11</span><span class="ext">.exe</span></a>
       <a class="ligne" href="${dl}xendme-linux-amd64.deb"><span>Ubuntu, Debian (x86-64)</span><span class="ext">.deb</span></a>
       <a class="ligne" href="${dl}xendme-linux-arm64.deb"><span>Ubuntu, Debian (ARM64)</span><span class="ext">.deb</span></a>
       <div class="note">
@@ -198,7 +198,67 @@ MODELE = Template("""<!doctype html>
     <a class="rond" href="${depot}" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg></a>
   </div>
 </footer>
+<dialog class="aide" id="aideWindows" aria-labelledby="aideTitre">
+<div class="aide-boite">
+  <div class="aide-tete">
+    <div><p class="aide-sur">${aide_sur}</p><h2 id="aideTitre">${aide_titre}</h2></div>
+    <button class="fermer" type="button" data-fermer aria-label="${aide_fermer}"><span aria-hidden="true"></span></button>
+  </div>
+  <ol class="aide-points" aria-hidden="true"><li class="actif"></li><li></li><li></li><li></li></ol>
+
+  <section class="etape-aide actif" data-etape="1">
+    <h3><span class="num">1</span>${a1_titre}</h3>
+    <p>${a1_texte}</p>
+    <div class="ecran-win telechargements">
+      <div class="dl-ligne"><span class="dl-icone"></span><div><b>xendme-windows-amd64.exe</b><small>${a1_rare}</small></div><span class="dl-points cible">&middot;&middot;&middot;</span></div>
+      <div class="dl-menu"><span>${a1_supprimer}</span><span class="cible">${a1_conserver}</span><span>${a1_signaler}</span></div>
+    </div>
+    <p class="aide-astuce">${a1_astuce}</p>
+  </section>
+
+  <section class="etape-aide" data-etape="2">
+    <h3><span class="num">2</span>${a2_titre}</h3>
+    <p>${a2_texte}</p>
+    <div class="ecran-win smartscreen">
+      <p class="ss-titre">${ss_titre}</p>
+      <p class="ss-texte">${ss_texte}</p>
+      <p class="ss-lien cible">${ss_plus}</p>
+      <div class="ss-boutons"><span class="ss-bouton">${ss_non}</span></div>
+    </div>
+  </section>
+
+  <section class="etape-aide" data-etape="3">
+    <h3><span class="num">3</span>${a3_titre}</h3>
+    <p>${a3_texte}</p>
+    <div class="ecran-win smartscreen">
+      <p class="ss-titre">${ss_titre}</p>
+      <p class="ss-texte">${ss_texte}</p>
+      <p class="ss-infos">${ss_app} xendme-windows-amd64.exe<br>${ss_editeur}</p>
+      <div class="ss-boutons"><span class="ss-bouton cible">${ss_oui}</span><span class="ss-bouton">${ss_non}</span></div>
+    </div>
+  </section>
+
+  <section class="etape-aide" data-etape="4">
+    <h3><span class="num">4</span>${a4_titre}</h3>
+    <p>${a4_texte}</p>
+    <div class="ecran-win parefeu">
+      <p class="pf-titre">${pf_titre}</p>
+      <p class="pf-texte">${pf_texte}</p>
+      <p class="pf-case cible"><span class="coche"></span>${pf_prive}</p>
+      <p class="pf-case"><span class="coche vide"></span>${pf_public}</p>
+      <div class="pf-boutons"><span class="pf-bouton bleu cible">${pf_autoriser}</span><span class="pf-bouton">${pf_annuler}</span></div>
+    </div>
+    <p class="aide-astuce">${a4_astuce}</p>
+  </section>
+
+  <div class="aide-pied">
+    <button class="secondaire" type="button" data-precedent>${aide_precedent}</button>
+    <button class="bouton" type="button" data-suivant data-fin="${aide_fin}" data-suite="${aide_suivant}">${aide_suivant}</button>
+  </div>
+</div>
+</dialog>
 <script src="/langue.js"></script>
+<script src="/aide.js?v=${version_js}"></script>
 </body>
 </html>
 """)
@@ -271,6 +331,20 @@ FR = dict(
     win_smartscreen="Windows affiche « Windows a protégé votre ordinateur » parce que XendMe n'est pas signé par un éditeur payant : clique sur « Informations complémentaires » puis « Exécuter quand même ». Au premier lancement, autorise XendMe sur les réseaux privés.",
     linux_install="Sous Linux :", fin_github="Voir le code sur GitHub",
     h2_faq="Questions fréquentes",
+    aide_sur="Téléchargement lancé", aide_titre="Ouvrir XendMe en 4 clics", aide_fermer="Fermer",
+    aide_precedent="Précédent", aide_suivant="Suivant", aide_fin="J'ai compris",
+    a1_titre="Ouvre le fichier téléchargé", a1_texte="Clique sur xendme-windows-amd64.exe en haut à droite du navigateur, ou dans ton dossier Téléchargements.",
+    a1_rare="n'est pas couramment téléchargé", a1_supprimer="Supprimer", a1_conserver="Conserver", a1_signaler="Signaler comme sûr",
+    a1_astuce="Si Edge affiche « n'est pas couramment téléchargé », clique sur les trois points puis sur « Conserver ». Le fichier est sûr : il est simplement récent et gratuit.",
+    a2_titre="Clique sur « Informations complémentaires »", a2_texte="Windows affiche un écran bleu parce que XendMe n'est pas signé par un éditeur payant. Ne clique pas sur « Ne pas exécuter » : clique sur le petit lien.",
+    ss_titre="Windows a protégé votre ordinateur", ss_texte="Microsoft Defender SmartScreen a empêché le démarrage d'une application non reconnue. L'exécution de cette application peut présenter un risque pour votre ordinateur.",
+    ss_plus="Informations complémentaires", ss_non="Ne pas exécuter", ss_oui="Exécuter quand même", ss_app="Application :", ss_editeur="Éditeur : Éditeur inconnu",
+    a3_titre="Clique sur « Exécuter quand même »", a3_texte="Un nouveau bouton apparaît en bas. Windows ne te le redemandera plus pour ce fichier.",
+    a4_titre="Autorise XendMe sur ton réseau", a4_texte="Au premier lancement, Windows demande si XendMe peut utiliser le réseau. Laisse « Réseaux privés » coché et clique sur « Autoriser ».",
+    pf_titre="Le Pare-feu Windows Defender a bloqué certaines fonctionnalités de cette application", pf_texte="Autoriser XendMe à communiquer sur ces réseaux :",
+    pf_prive="Réseaux privés, tels qu'un réseau domestique ou professionnel", pf_public="Réseaux publics, tels que ceux des aéroports et des cafés",
+    pf_autoriser="Autoriser", pf_annuler="Annuler",
+    a4_astuce="C'est tout. La fenêtre de XendMe s'ouvre avec un QR code : scanne-le avec ton téléphone.",
     pied_texte="Tes vidéos du téléphone au PC, et l'inverse, en qualité d'origine.", pied_sections="Liens", pied_atouts="Points forts",
     pied_licence="Licence Apache 2.0", pied_versions="Versions", pied_guide="Guide du premier envoi", pied_contact="Contact",
     pied_copyright="© 2026 Roger Gnanih.", pied_vie_privee="Ce site n'utilise ni cookie ni mesure d'audience. Mise en page d'après le modèle gratuit d'inkyy.com.",
@@ -306,6 +380,20 @@ EN = dict(
     win_smartscreen="Windows shows “Windows protected your PC” because XendMe is not signed by a paid publisher: click “More info”, then “Run anyway”. On first launch, allow XendMe on private networks.",
     linux_install="On Linux:", fin_github="View the code on GitHub",
     h2_faq="Frequently asked questions",
+    aide_sur="Download started", aide_titre="Open XendMe in 4 clicks", aide_fermer="Close",
+    aide_precedent="Back", aide_suivant="Next", aide_fin="Got it",
+    a1_titre="Open the downloaded file", a1_texte="Click xendme-windows-amd64.exe at the top right of your browser, or in your Downloads folder.",
+    a1_rare="isn't commonly downloaded", a1_supprimer="Delete", a1_conserver="Keep", a1_signaler="Report this file as safe",
+    a1_astuce="If Edge says “isn't commonly downloaded”, click the three dots, then “Keep”. The file is safe: it is just new and free.",
+    a2_titre="Click “More info”", a2_texte="Windows shows a blue screen because XendMe is not signed by a paid publisher. Don't click “Don't run”: click the small link.",
+    ss_titre="Windows protected your PC", ss_texte="Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.",
+    ss_plus="More info", ss_non="Don't run", ss_oui="Run anyway", ss_app="App:", ss_editeur="Publisher: Unknown publisher",
+    a3_titre="Click “Run anyway”", a3_texte="A new button appears at the bottom. Windows won't ask again for this file.",
+    a4_titre="Allow XendMe on your network", a4_texte="On first launch, Windows asks whether XendMe may use the network. Keep “Private networks” checked and click “Allow”.",
+    pf_titre="Windows Defender Firewall has blocked some features of this app", pf_texte="Allow XendMe to communicate on these networks:",
+    pf_prive="Private networks, such as my home or work network", pf_public="Public networks, such as those in airports and coffee shops",
+    pf_autoriser="Allow", pf_annuler="Cancel",
+    a4_astuce="That's it. The XendMe window opens with a QR code: scan it with your phone.",
     pied_texte="Your videos from phone to PC, and back, in original quality.", pied_sections="Links", pied_atouts="Highlights",
     pied_licence="Apache 2.0 license", pied_versions="Releases", pied_guide="First transfer guide (French)", pied_contact="Contact",
     pied_copyright="© 2026 Roger Gnanih.", pied_vie_privee="This site uses no cookies and no analytics. Layout based on the free template by inkyy.com.",
@@ -314,6 +402,7 @@ EN = dict(
 # Empreinte de la feuille de style dans son adresse : un navigateur qui garde l'ancienne en cache
 # télécharge la nouvelle dès qu'elle change.
 VERSION_CSS = hashlib.sha256((ICI / "style.css").read_bytes()).hexdigest()[:10]
+VERSION_JS = hashlib.sha256((ICI / "aide.js").read_bytes()).hexdigest()[:10]
 
 COMMUN = {f"i_{n}": icone(n) for n in ("qualite", "reprise", "sens", "compte", "maison", "code")}
 COMMUN.update({f"i_{n}": icone(n, 30) for n in ("telephone", "portable", "tablette")})
@@ -324,7 +413,7 @@ for textes, paires, sortie in ((FR, FAQ_FR, ICI / "index.html"), (EN, FAQ_EN, IC
         brut = {k: (fr_typo(v) if k not in ("chemin", "lang", "img_pc", "img_tel") else v) for k, v in brut.items()}
         paires = [(fr_typo(q), fr_typo(r)) for q, r in paires]
     brut["faq_a"], brut["faq_b"] = faq(paires)
-    valeurs = dict(brut, depot=DEPOT, dl=DL, version_css=VERSION_CSS, logo1=logo(1), logo2=logo(2), logo3=logo(3), **COMMUN)
+    valeurs = dict(brut, depot=DEPOT, dl=DL, version_css=VERSION_CSS, version_js=VERSION_JS, logo1=logo(1), logo2=logo(2), logo3=logo(3), **COMMUN)
     # « Wi-Fi » ne doit jamais être coupé en fin de ligne : trait d'union insécable.
     valeurs = {k: (v.replace("Wi-Fi", "Wi‑Fi") if isinstance(v, str) else v) for k, v in valeurs.items()}
     sortie.parent.mkdir(exist_ok=True)
