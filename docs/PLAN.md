@@ -99,14 +99,17 @@ en 200, site redéployé et réponse iPhone en ligne.
 
 ## Version 1.2 (12/12/2026, demandes des premiers utilisateurs)
 
-- [ ] **13. Tous les types de fichiers, compteur, transparence** : envoi de n'importe quel fichier dans les deux
+- [x] **13. Tous les types de fichiers, compteur, transparence** : envoi de n'importe quel fichier dans les deux
   sens (marque Windows « venu d'Internet » sur chaque fichier reçu, programmes signalés sur le PC, partage au
   téléphone toujours en pièce jointe et isolé) ; compteur de téléchargements sur le site (lu sur GitHub toutes les
   heures par le serveur, `outils/compteur.py`) ; section « Tes données » sur le site.
   Vérifié : `go test ./...` vert (nouveaux tests : tous les types, nom vide refusé, programmes, marque
   Zone.Identifier, date d'origine gardée malgré la marque, partage sans rendu) ; envoi réel d'un PDF de 30 Mo
   (WebKit iPhone 15) et d'un .exe (Chromium Pixel 7), empreintes identiques, marque `ZoneId=3` lue sur le .exe
-  reçu, badge « programme » affiché sur le PC. Reste : publication sur accord de Roger.
+  reçu, badge « programme » affiché sur le PC. Release v1.2.0 publiée le 12/12/2026 après accord de Roger :
+  CI verte, empreintes des six fichiers vérifiées, `-version` = « XendMe 1.2.0 » et version visible dans les
+  propriétés de l'exe, lien « latest » en 200 ; site redéployé, compteur en ligne (29), tâche cron horaire installée
+  sur le serveur, guide Windows et section « Tes données » vérifiés en ligne (français, anglais, mobile).
 
 ## Version 2 (cadrage la semaine du 14/12/2026)
 
