@@ -1,5 +1,6 @@
-// Fenêtre d'aide affichée quand on télécharge la version Windows : le téléchargement part normalement,
-// et la fenêtre montre, étape par étape, quoi faire devant les avertissements de Windows.
+// Fenêtre d'aide de la version Windows : le clic sur Télécharger ouvre d'abord le guide (quoi faire devant
+// les avertissements de Windows), et le fichier ne se télécharge qu'au dernier bouton, « J'ai compris ».
+// Sans JavaScript ou sans <dialog>, le lien télécharge directement.
 (function () {
   var d = document.getElementById('aideWindows');
   if (!d || typeof d.showModal !== 'function') return;
@@ -8,6 +9,7 @@
   var prec = d.querySelector('[data-precedent]');
   var suiv = d.querySelector('[data-suivant]');
   var n = 0;
+  var fichier = '';
 
   function montrer(i) {
     n = Math.max(0, Math.min(etapes.length - 1, i));
@@ -18,11 +20,20 @@
   }
 
   document.querySelectorAll('a[data-aide="windows"]').forEach(function (a) {
-    // Pas de preventDefault : le lien télécharge le fichier, la fenêtre s'ouvre en même temps.
-    a.addEventListener('click', function () { montrer(0); d.showModal(); });
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      fichier = a.href;
+      montrer(0);
+      d.showModal();
+    });
   });
   prec.addEventListener('click', function () { montrer(n - 1); });
-  suiv.addEventListener('click', function () { if (n === etapes.length - 1) d.close(); else montrer(n + 1); });
+  suiv.addEventListener('click', function () {
+    if (n < etapes.length - 1) { montrer(n + 1); return; }
+    d.close();
+    // Le serveur répond en pièce jointe : le navigateur télécharge sans quitter la page.
+    if (fichier) location.href = fichier;
+  });
   d.querySelector('[data-fermer]').addEventListener('click', function () { d.close(); });
   // Un clic sur le fond sombre, hors de la fenêtre, la ferme.
   d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
