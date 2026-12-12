@@ -24,7 +24,14 @@
     <h1 data-t="tel.titre">Envoyer vers le PC</h1>
     <p data-t="tel.intro"></p>
     <label class="bouton"><span data-t="tel.choisir">Choisir des vidéos</span><input id="choix" type="file" multiple accept="video/*,image/*"></label>
-    <details class="astuce" id="ios" hidden><summary data-t="tel.iosTitre"></summary><p data-t="tel.ios"></p></details>
+    <details class="astuce" id="ios" open hidden>
+      <summary data-t="tel.iosTitre"></summary>
+      <ol>
+        <li data-t="tel.ios1"></li>
+        <li data-t="tel.ios2"></li>
+      </ol>
+      <p data-t="tel.ios3"></p>
+    </details>
     <div id="liste" aria-live="polite"></div>
   </section>
   <section id="panneauRecevoir" role="tabpanel" aria-labelledby="ongletRecevoir" hidden>
@@ -36,6 +43,7 @@
 <script src="i18n.js"></script>
 <script src="commun.js"></script>
 <script src="sha256.js"></script>
+<script src="ios.js"></script>
 <script src="telephone.js"></script>
 <script src="recevoir.js"></script>
 </body>

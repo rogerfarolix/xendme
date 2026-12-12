@@ -1,8 +1,7 @@
 {
   "tel.titre": "Send to your PC",
-  "tel.intro": "Pick your videos or photos. They arrive on the PC in original quality. Keep the screen on while sending.",
+  "tel.intro": "Pick your videos or photos. Keep the screen on while sending.",
   "tel.choisir": "Choose videos",
-  "tel.ios": "On iPhone, if iOS offers a size or format, choose \"Actual Size\" or \"Current\" to keep the original quality.",
   "tel.recu": "Received on the PC",
   "tel.echec": "Failed: {raison}",
   "pc.scanne": "Scan with your phone",
@@ -56,12 +55,16 @@
   "pc.lache": "Drop to send it to the phone",
   "tel.ongletEnvoyer": "Send",
   "tel.ongletRecevoir": "Receive",
-  "tel.iosTitre": "Keep the original quality on iPhone",
+  "tel.iosTitre": "On iPhone: keep the original quality",
   "tel.aucunDuPC": "Nothing yet. On the PC, drop a video into the XendMe window.",
   "tel.connecteA": "Connected to {pc}",
   "temps.secondes": "{n} s",
   "temps.minutes": "{n} min",
   "temps.reste": "{duree} left",
   "tel.renomme": "Saved as {nom}",
-  "tel.verificationPC": "The PC is checking that the file is identical to the original"
+  "tel.verificationPC": "The PC is checking that the file is identical to the original",
+  "tel.ios1": "Tap “Choose videos”, then “Choose File” (not “Photo Library”).",
+  "tel.ios2": "If the video is only in Photos: open it, Share, “Save to Files”, then go back to step 1.",
+  "tel.ios3": "From the Photo Library, iOS compresses videos before handing them to the page (about 2.5 times less data).",
+  "tel.compresseeIOS": "Received, but iOS had compressed it (Photo Library). For the original, use “Choose File”."
 }

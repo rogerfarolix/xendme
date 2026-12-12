@@ -3,7 +3,7 @@
 const MORCEAU = 16 * 1024 * 1024;
 const choix = document.getElementById('choix');
 const liste = document.getElementById('liste');
-if (/iPhone|iPad|iPod/.test(navigator.userAgent)) document.getElementById('ios').hidden = false;
+if (estIPhone(navigator.userAgent)) document.getElementById('ios').hidden = false;
 
 // Onglets Envoyer / Recevoir.
 function montrer(onglet) {
@@ -91,7 +91,9 @@ async function envoyer(f, l) {
   let hache = 0;
   const afficher = n => l.avancer(n);
   const finir = r => {
-    if (r.verifie === 'identique') l.fin(t('tel.identique'), true, r.nom);
+    // Depuis la Photothèque, iOS a déjà compressé la vidéo : identique à ce qu'il a fourni, pas à l'original.
+    if (r.verifie === 'identique' && convertieParIOS(f.name, navigator.userAgent)) l.fin(t('tel.compresseeIOS'), false, r.nom);
+    else if (r.verifie === 'identique') l.fin(t('tel.identique'), true, r.nom);
     else if (r.verifie === 'different') l.fin(t('tel.different'), false, r.nom);
     else l.fin(t('tel.recu'), true, r.nom);
   };

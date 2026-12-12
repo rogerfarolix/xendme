@@ -24,6 +24,8 @@ jobs:
           go-version-file: go.mod
       - run: go vet ./...
       - run: go test ./...
+      - name: Tests JavaScript (empreinte SHA-256, repérage iOS)
+        run: node e2e/sha256.test.js && node e2e/ios.test.js
 
   binaires:
     needs: tests

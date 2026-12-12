@@ -1,8 +1,7 @@
 {
   "tel.titre": "Envoyer vers le PC",
-  "tel.intro": "Choisis tes vidéos ou tes photos. Elles arrivent sur le PC en qualité d'origine. Garde l'écran allumé pendant l'envoi.",
+  "tel.intro": "Choisis tes vidéos ou tes photos. Garde l'écran allumé pendant l'envoi.",
   "tel.choisir": "Choisir des vidéos",
-  "tel.ios": "Sur iPhone, si iOS te propose une taille ou un format, choisis « Taille réelle » ou « Actuel » pour garder la qualité d'origine.",
   "tel.recu": "Reçu sur le PC",
   "tel.echec": "Échec : {raison}",
   "pc.scanne": "Scanne avec ton téléphone",
@@ -56,12 +55,16 @@
   "pc.lache": "Lâche pour l'envoyer au téléphone",
   "tel.ongletEnvoyer": "Envoyer",
   "tel.ongletRecevoir": "Recevoir",
-  "tel.iosTitre": "Garder la qualité d'origine sur iPhone",
+  "tel.iosTitre": "Sur iPhone : garder la qualité d'origine",
   "tel.aucunDuPC": "Rien pour l'instant. Sur le PC, glisse une vidéo dans la fenêtre de XendMe.",
   "tel.connecteA": "Connecté à {pc}",
   "temps.secondes": "{n} s",
   "temps.minutes": "{n} min",
   "temps.reste": "reste {duree}",
   "tel.renomme": "Enregistré sous {nom}",
-  "tel.verificationPC": "Le PC vérifie que le fichier est identique à l'original"
+  "tel.verificationPC": "Le PC vérifie que le fichier est identique à l'original",
+  "tel.ios1": "Touche « Choisir des vidéos », puis « Choisir un fichier » (et non « Photothèque »).",
+  "tel.ios2": "Si la vidéo n'est que dans Photos : ouvre-la, Partager, « Enregistrer dans Fichiers », puis reviens à l'étape 1.",
+  "tel.ios3": "Depuis la Photothèque, iOS compresse les vidéos avant de les donner à la page (environ 2,5 fois moins de données).",
+  "tel.compresseeIOS": "Reçue, mais iOS l'avait compressée (Photothèque). Pour l'original, passe par « Choisir un fichier »."
 }

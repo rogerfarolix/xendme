@@ -19,41 +19,32 @@ fichier à la place de chacun des suivants quand on lui passait une tranche de f
 lit maintenant chaque morceau en mémoire avant de l'envoyer, et chaque morceau porte un CRC-32 que le PC vérifie :
 un morceau abîmé est refusé et renvoyé, il ne peut plus passer en silence.
 
-## La consigne affichée sur la page
+## Test sur un vrai iPhone (Roger, iPhone 12, 12/12/2026)
 
-« Sur iPhone, si iOS te propose une taille ou un format, choisis « Taille réelle » ou « Actuel » pour garder la
-qualité d'origine. »
+Même vidéo filmée (IMG_0400, 4K, 11 s), envoyée de quatre façons avec XendMe 1.1. Empreinte « identique » à chaque
+fois : XendMe transmet exactement ce que l'iPhone lui donne. La différence vient d'iOS :
 
-Pourquoi elle est conditionnelle : selon les versions d'iOS, le sélecteur de photos peut proposer une taille (pour
-les photos) ou un format (« Automatique », « Actuel », « Le plus compatible »), ou rien du tout. Les sources
-consultées ne s'accordent pas sur les libellés exacts d'iOS 17 et 18 : la consigne sera précisée, avec de vraies
-captures, après le test ci-dessous.
+| Chemin dans Safari | Reçu sur le PC | Débit | Taille | Fichier |
+|---|---|---|---|---|
+| Photothèque | H.264, extension `.mov` | 20 Mbit/s | 26 Mo | recréé au moment du choix |
+| Photothèque, bouton sans filtre de type | H.264, `.mov` | 20 Mbit/s | 26 Mo | recréé |
+| Photothèque, bouton avec types précis (`video/quicktime`...) | H.264, `.mov` | 20 Mbit/s | 26 Mo | recréé |
+| **Choisir un fichier** (app Fichiers) | **HEVC d'origine, `.MOV`** | **53 Mbit/s** | **69 Mo** | **tel que filmé** |
 
-## Test sur un vrai iPhone (à faire par Roger)
+Conclusion : depuis la Photothèque, iOS compresse toujours la vidéo (environ 2,5 fois moins de données) et aucune
+page web ne peut l'en empêcher. Seul « Choisir un fichier » donne l'original. Un enregistrement d'écran choisi dans
+Fichiers était lui aussi arrivé intact en HEVC (11/12/2026).
 
-Préparer : sur le PC, lancer `dist\xendme.exe` (si Windows demande l'accès au réseau pour XendMe, autoriser les
-**réseaux privés**). iPhone sur le même Wi-Fi.
+## Ce que fait la page du téléphone (1.1)
 
-- [ ] Le QR code scanné avec l'appareil photo ouvre la page « Envoyer vers le PC » dans Safari.
-- [ ] Les titres et le gros bouton sont en gras (police Inter embarquée ; le WebKit de Playwright pour Windows ne
-  l'affiche pas en gras, Safari sur iPhone devrait).
-- [ ] Le bouton « Choisir des vidéos » ouvre un menu (Photothèque, Prendre une photo ou une vidéo, Choisir un fichier).
-- [ ] Dans la Photothèque, iOS propose-t-il une option de taille ou de format ? **Faire une capture d'écran** de
-  chaque écran où un choix apparaît, et noter les libellés exacts.
-- [ ] Envoyer une vidéo 4K HEVC d'au moins 1 Go. Sur le PC, clic droit > Propriétés : la taille correspond-elle à
-  celle affichée dans Photos (iPhone : Photos > la vidéo > bouton (i)) ?
-- [ ] Le fichier reçu est-il en HEVC (Propriétés > Détails, ou VLC > Outils > Informations sur le codec) ?
-- [ ] Refaire l'envoi en choisissant « Choisir un fichier » (app Fichiers) au lieu de la Photothèque, si la vidéo
-  y est : même taille ?
-- [ ] Pendant un envoi, couper le Wi-Fi de l'iPhone 10 secondes (Centre de contrôle) puis le remettre : la page
-  affiche « Connexion perdue, reprise automatique... » puis l'envoi repart et finit.
-- [ ] Verrouiller l'iPhone 10 secondes pendant un envoi, puis le déverrouiller : l'envoi reprend-il ? (noter ce qui
-  se passe)
-- [ ] Envoyer 5 photos d'un coup : toutes arrivent, au format d'origine (HEIC si l'iPhone filme en « Haute efficacité »).
-- [ ] La date du fichier reçu (Propriétés > Modifié le) correspond-elle à la date de la prise de vue ?
-- [ ] PC vers iPhone : glisser une vidéo dans la page du PC, toucher « Télécharger » sur l'iPhone. Le fichier
-  arrive-t-il dans Fichiers > Téléchargements ? Partager > « Enregistrer la vidéo » le met-il dans Photos ? (noter
-  les libellés exacts, faire une capture)
-- [ ] Débit : noter la durée de l'envoi de la vidéo de 1 Go (objectif : moins d'une minute en Wi-Fi 5).
+- Sur iPhone, un encadré ouvert d'office : « Choisir des vidéos > Choisir un fichier (et non Photothèque) ; si la
+  vidéo n'est que dans Photos : Partager > Enregistrer dans Fichiers ».
+- Si une vidéo arrive quand même par la Photothèque (extension `.mov` en minuscules), le téléphone n'affiche pas
+  « identique à l'original » mais « Reçue, mais iOS l'avait compressée (Photothèque). Pour l'original, passe par
+  Choisir un fichier ».
 
-Me renvoyer les cases cochées, les notes et les captures : je mets à jour la consigne de la page et ce guide.
+## Reste à vérifier sur un vrai iPhone
+
+- [ ] PC vers iPhone : « Télécharger », puis Fichiers > Téléchargements > Partager > « Enregistrer la vidéo » (libellés exacts, capture).
+- [ ] Verrouillage de l'iPhone 10 s pendant un envoi : l'envoi reprend-il au déverrouillage ?
+- [ ] Débit réel en Wi-Fi avec le calcul d'empreinte (objectif : plus de 15 Mo/s).

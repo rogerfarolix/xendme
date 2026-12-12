@@ -156,3 +156,4 @@ button, input { font: inherit; }
 .astuce { margin-top: 14px; font-size: 15px; color: var(--doux); background: var(--zone); border-radius: 14px; padding: 12px 14px; }
 .astuce summary { cursor: pointer; color: var(--encre); font-weight: 600; }
 .astuce p { margin-top: 8px; }
+.astuce ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; color: var(--encre); }

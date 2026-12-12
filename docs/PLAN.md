@@ -81,12 +81,19 @@ Roger). Les comptes rendus ci-dessous gardent l'ancien nom.
 
 ## Version 1.1 (conception : `docs/superpowers/specs/2026-12-11-v1.1-design.md`)
 
-- [ ] **8. Propositions de design** : 3 ou 4 propositions animées (PC et téléphone) côte à côte, choix de Roger.
-- [ ] **9. Application Windows** : fenêtre native WebView2, sans console, retour au navigateur si WebView2 manque.
-- [ ] **10. Interface retenue** : codée sur les pages PC et téléphone, français et anglais, animations sobres.
-- [ ] **11. Qualité prouvée** : empreinte SHA-256 calculée par le téléphone, vérifiée par le PC, affichée des deux côtés.
+- [x] **8. Propositions de design** : 3 ou 4 propositions animées (PC et téléphone) côte à côte, choix de Roger.
+- [x] **9. Application Windows** : fenêtre native WebView2, sans console, retour au navigateur si WebView2 manque.
+- [x] **10. Interface retenue** : codée sur les pages PC et téléphone, français et anglais, animations sobres.
+- [x] **11. Qualité prouvée** : empreinte SHA-256 calculée par le téléphone, vérifiée par le PC, affichée des deux côtés.
 - [ ] **12. Vidéos iPhone d'origine** : test réel « Photothèque » contre « Choisir un fichier » avec Roger, consigne
   mise à jour, release 1.1.
+
+Vérifié (jalons 8 à 11, 12/12/2026) : choix du design délégué par Roger ; fenêtre WebView2 vérifiée par CDP,
+fermeture, repli navigateur avec boîte d'arrêt, deux instances ; empreinte SHA-256 de bout en bout (2 Go avec
+coupure, reprise après rechargement, verdict tardif) ; relecture finale indépendante (0 critique, 4 importants
+corrigés, détail dans `.superpowers/sdd/`). Jalon 12 : test réel sur iPhone 12 fait avec Roger (voir
+`docs/IPHONE.md`) — Photothèque = vidéo compressée par iOS, « Choisir un fichier » = original HEVC ; consigne et
+avertissement en place. **Reste : publication de la 1.1, sur accord de Roger.**
 
 ## Version 2 (cadrage la semaine du 14/12/2026)
 
