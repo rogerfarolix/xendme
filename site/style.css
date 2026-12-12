@@ -267,4 +267,6 @@ details p { margin: 0 28px; padding: 14px 0 18px; border-top: 1px solid #2d2d34;
   .smartscreen { padding: 16px 16px 14px; }
   .ss-titre { font-size: 18px; line-height: 25px; }
   .ss-bouton { min-width: 0; }
+  .aide-pied { flex-direction: column-reverse; gap: 10px; }
+  .aide-pied button { width: 100%; text-align: center; }
 }
