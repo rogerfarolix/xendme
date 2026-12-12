@@ -182,5 +182,5 @@ function crc32(b) {
 }
 
 function raison(e) {
-  return { 422: t('err.abime'), 413: t('err.taille'), 415: t('err.type'), 507: t('err.disque'), 429: t('err.trop') }[e.statut] || e.message;
+  return { 422: t('err.abime'), 413: t('err.taille'), 507: t('err.disque'), 429: t('err.trop') }[e.statut] || e.message;
 }

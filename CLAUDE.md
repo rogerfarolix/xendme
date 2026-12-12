@@ -47,7 +47,10 @@ installer sur le téléphone** (le téléphone utilise son navigateur), en deux 
   désactiver (sinon iOS convertit HEVC en H.264 et réduit la qualité) : à documenter avec captures dans le jalon 3.
 - **Sécurité minimale obligatoire** : un code de session aléatoire dans l'URL du QR code (comparé en temps constant),
   le serveur n'écoute que sur l'adresse du réseau local, la session expire quand on ferme XendMe, chemins de fichiers
-  assainis (pas de `..`, pas de nom absolu), taille et types limités, aucune exécution de fichier reçu.
+  assainis (pas de `..`, pas de nom absolu), taille limitée, aucune exécution de fichier reçu. Depuis la 1.2
+  (décision de Roger du 12/12/2026, à la demande des premiers utilisateurs) : tous les types de fichiers sont
+  acceptés ; chaque fichier reçu porte la marque Windows Zone.Identifier (zone 3), les programmes sont signalés
+  sur le PC, et un fichier partagé au téléphone est toujours servi en pièce jointe, isolé (CSP sandbox).
 - **Langue** : interface en français d'abord, anglais ensuite (fichiers de traduction dès le départ).
 - **Licence** : open source Apache 2.0, comme Motivy (à confirmer par Roger au moment de publier).
 

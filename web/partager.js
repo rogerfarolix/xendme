@@ -22,7 +22,7 @@ window.addEventListener('drop', e => {
 });
 
 function raisonAjout(statut) {
-  return { 415: t('err.type'), 413: t('err.taille'), 507: t('err.disque') }[statut] || t('err.inconnue');
+  return { 413: t('err.taille'), 507: t('err.disque') }[statut] || t('err.inconnue');
 }
 
 async function deposer(files) {

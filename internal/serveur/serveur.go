@@ -39,6 +39,8 @@ type Recu struct {
 	Quand  time.Time `json:"quand"`
 	// Verifie : "identique" ou "different" si le téléphone a donné l'empreinte SHA-256, "" sinon.
 	Verifie string `json:"verifie"`
+	// Programme : le fichier s'exécute quand on l'ouvre (.exe, .bat, .apk...). Le PC avertit.
+	Programme bool `json:"programme"`
 }
 
 // Serveur porte l'état d'une session XendMe. Tout est en mémoire : fermer XendMe efface tout.

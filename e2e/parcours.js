@@ -32,7 +32,7 @@ function sha256(f) {
   });
   const capture = async nom => { enCapture = true; await page.screenshot({ path: path.join(captures, nom) }); await page.waitForTimeout(100); enCapture = false; };
   await page.goto(urlTel);
-  await page.waitForSelector('text=Choisir des vidéos');
+  await page.waitForSelector('text=Choisir des fichiers');
   const nomCapture = appareil.replace(/\W+/g, '-').toLowerCase() + (process.env.MOTEUR ? '-' + process.env.MOTEUR : '');
   await capture(`telephone-${nomCapture}-accueil.png`);
   const debut = Date.now();
@@ -40,7 +40,7 @@ function sha256(f) {
   if (process.env.RECHARGE) {
     await page.waitForFunction(() => parseFloat(document.querySelector('.barre i').style.width) > 40, null, { timeout: 10 * 60 * 1000 });
     await page.reload();
-    await page.waitForSelector('text=Choisir des vidéos');
+    await page.waitForSelector('text=Choisir des fichiers');
     await page.setInputFiles('#choix', fichier);
   }
   let coupure = null;

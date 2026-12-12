@@ -66,6 +66,7 @@ async function rafraichir() {
     liste.forEach((f, i) => {
       const d = carte(f.nom, taille(f.taille), heure(f.quand));
       if (f.verifie) d.append(badge(t(f.verifie === 'identique' ? 'pc.identique' : 'pc.different'), f.verifie === 'identique'));
+      if (f.programme) d.append(badge(t('pc.programme'), false));
       // Les fichiers arrivés depuis le dernier passage entrent avec leur pastille animée.
       if (!premier && i < vus - avant) d.classList.add('nouveau');
       else d.style.animation = 'none';

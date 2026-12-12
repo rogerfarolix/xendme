@@ -10,16 +10,23 @@ import (
 	"unicode"
 )
 
-// Extensions acceptées : vidéos et photos seulement. Rien d'exécutable.
-var extensions = map[string]bool{
-	".mov": true, ".mp4": true, ".m4v": true, ".3gp": true, ".3g2": true, ".mkv": true, ".webm": true,
-	".avi": true, ".hevc": true, ".mts": true, ".m2ts": true, ".ts": true,
-	".jpg": true, ".jpeg": true, ".png": true, ".heic": true, ".heif": true, ".gif": true, ".webp": true,
-	".dng": true, ".avif": true, ".tif": true, ".tiff": true,
+// ErrNom signale un nom de fichier vide une fois nettoyé.
+var ErrNom = errors.New("nom de fichier vide ou illisible")
+
+// Extensions des programmes et scripts qu'un double-clic exécute (Windows, macOS, Linux, Android).
+// Ils sont acceptés, mais signalés au PC, qui avertit avant qu'on les ouvre.
+var programmes = map[string]bool{
+	".exe": true, ".msi": true, ".msix": true, ".appx": true, ".bat": true, ".cmd": true, ".com": true,
+	".scr": true, ".pif": true, ".cpl": true, ".ps1": true, ".psm1": true, ".vbs": true, ".vbe": true,
+	".js": true, ".jse": true, ".wsf": true, ".wsh": true, ".hta": true, ".lnk": true, ".reg": true,
+	".jar": true, ".apk": true, ".sh": true, ".app": true, ".dmg": true, ".pkg": true, ".deb": true,
+	".rpm": true, ".run": true, ".appimage": true, ".desktop": true, ".dll": true, ".sys": true, ".iso": true, ".img": true,
 }
 
-// ErrType signale un fichier qui n'est ni une vidéo ni une photo.
-var ErrType = errors.New("type de fichier refusé : vidéos et photos seulement")
+// EstProgramme dit si un fichier de ce nom s'exécute quand on l'ouvre.
+func EstProgramme(nom string) bool {
+	return programmes[strings.ToLower(filepath.Ext(nom))]
+}
 
 // Noms réservés par Windows, interdits même avec une extension.
 var reserves = map[string]bool{"CON": true, "PRN": true, "AUX": true, "NUL": true}
@@ -34,7 +41,7 @@ func init() {
 const longueurMax = 180
 
 // NomSur ne garde que le dernier élément du nom (ni dossier, ni "..", ni chemin absolu),
-// remplace les caractères douteux et refuse les types non autorisés.
+// remplace les caractères douteux et évite les noms réservés par Windows. Tous les types sont acceptés.
 func NomSur(nom string) (string, error) {
 	nom = strings.ReplaceAll(nom, "\\", "/")
 	if i := strings.LastIndex(nom, "/"); i >= 0 {
@@ -50,9 +57,12 @@ func NomSur(nom string) (string, error) {
 		}
 	}
 	nom = strings.TrimRight(b.String(), " .")
+	if strings.TrimSpace(nom) == "" {
+		return "", ErrNom
+	}
 	ext := filepath.Ext(nom)
-	if !extensions[strings.ToLower(ext)] {
-		return "", ErrType
+	if ext == nom {
+		ext = "" // « .bashrc » : un nom qui commence par un point n'a pas d'extension
 	}
 	base := strings.TrimSuffix(nom, ext)
 	base = strings.Trim(base, " .")

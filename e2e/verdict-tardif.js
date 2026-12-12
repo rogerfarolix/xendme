@@ -20,7 +20,7 @@ const [urlTel, fichier] = process.argv.slice(2);
     return route.continue();
   });
   await page.goto(urlTel);
-  await page.waitForSelector('text=Choisir des vidéos');
+  await page.waitForSelector('text=Choisir des fichiers');
   await page.setInputFiles('#choix', fichier);
   // Une page figée ne répond plus à evaluate : la course avec un délai le détecte.
   const vivant = () => Promise.race([page.evaluate(() => 1), new Promise(r => setTimeout(() => r(0), 3000))]);

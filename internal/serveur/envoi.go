@@ -92,7 +92,7 @@ func (s *Serveur) creerEnvoi(w http.ResponseWriter, r *http.Request) {
 	}
 	nom, err := fichiers.NomSur(d.Nom)
 	if err != nil {
-		repondreErreur(w, http.StatusUnsupportedMediaType, err.Error())
+		repondreErreur(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	if d.Taille <= 0 || d.Taille > s.cfg.TailleMax {
@@ -269,6 +269,11 @@ func (s *Serveur) terminer(e *envoi, empreinte []byte) (string, string, error) {
 			verifie = "identique"
 		}
 	}
+	// Marque « venu d'ailleurs » : Windows avertira avant d'ouvrir un programme reçu.
+	// Avant Chtimes : écrire la marque change la date de modification du fichier.
+	if err := fichiers.MarquerVenuDAilleurs(dest); err != nil {
+		log.Printf("marque Zone.Identifier impossible sur %s : %v", dest, err)
+	}
 	if !e.modifie.IsZero() {
 		os.Chtimes(dest, time.Now(), e.modifie)
 	}
@@ -276,7 +281,7 @@ func (s *Serveur) terminer(e *envoi, empreinte []byte) (string, string, error) {
 	s.mu.Lock()
 	e.fini, e.nomFinal, e.verifie = true, nomFinal, verifie
 	delete(s.parCle, e.cle)
-	s.recus = append(s.recus, Recu{Nom: nomFinal, Taille: e.taille, Quand: time.Now(), Verifie: verifie})
+	s.recus = append(s.recus, Recu{Nom: nomFinal, Taille: e.taille, Quand: time.Now(), Verifie: verifie, Programme: fichiers.EstProgramme(nomFinal)})
 	s.mu.Unlock()
 	log.Printf("reçu : %s (%d Mo) %s", nomFinal, e.taille>>20, verifie)
 	return nomFinal, verifie, nil

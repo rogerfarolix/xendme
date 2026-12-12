@@ -29,7 +29,9 @@ Le guide pas à pas est dans [docs/PREMIER_ENVOI.md](docs/PREMIER_ENVOI.md).
 - **Rien ne sort de chez toi** : XendMe n'écoute que sur l'adresse du réseau local, la page du PC seulement sur
   127.0.0.1. Aucune télémétrie, aucune ressource chargée depuis Internet.
 - **Session éphémère** : le lien du QR code contient un code aléatoire de 128 bits qui disparaît quand tu fermes
-  XendMe. Seules les vidéos et les photos sont acceptées, et aucun fichier reçu n'est jamais ouvert.
+  XendMe. Tous les types de fichiers passent ; aucun fichier reçu n'est jamais ouvert par XendMe, chacun porte la
+  marque « venu d'Internet » de Windows (avertissement avant d'ouvrir un programme), et les programmes reçus sont
+  signalés sur le PC.
 
 Limite à connaître : les échanges passent en HTTP sur le réseau local. Utilise XendMe sur un Wi-Fi de confiance
 (maison, bureau) ; sur un Wi-Fi public, un voisin de réseau pourrait voir les fichiers.

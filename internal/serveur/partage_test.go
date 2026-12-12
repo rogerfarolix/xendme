@@ -79,7 +79,7 @@ func TestPartageRefuse(t *testing.T) {
 	defer pc.Close()
 	pc.Config.Handler = s.HandlerPC(strings.TrimPrefix(pc.URL, "http://"))
 	basePC := pc.URL + "/" + s.CodePC() + "/"
-	for nom, attendu := range map[string]int{"outil.exe": 415, "": 415} {
+	for nom, attendu := range map[string]int{"": 400, "..": 400} {
 		req, _ := http.NewRequest("PUT", basePC+"api/partages?nom="+url.QueryEscape(nom), strings.NewReader("x"))
 		if r, _ := http.DefaultClient.Do(req); r.StatusCode != attendu {
 			t.Errorf("%q : %d", nom, r.StatusCode)
@@ -93,5 +93,35 @@ func TestPartageRefuse(t *testing.T) {
 	}
 	if r, _ := http.Get(baseTel + "partages/inconnu/a.mp4"); r.StatusCode != 404 {
 		t.Errorf("identifiant inconnu : %d", r.StatusCode)
+	}
+}
+
+// Un fichier partagé n'est jamais affiché ni exécuté par le navigateur du téléphone : une page HTML
+// partagée ne doit pas pouvoir lancer de script avec les droits de la page XendMe.
+func TestPartageDeNimporteQuelFichierSansRendu(t *testing.T) {
+	s, ts, _ := nouveauTest(t)
+	pc := httptest.NewServer(nil)
+	defer pc.Close()
+	pc.Config.Handler = s.HandlerPC(strings.TrimPrefix(pc.URL, "http://"))
+	basePC := pc.URL + "/" + s.CodePC() + "/"
+	baseTel := ts.URL + "/" + s.CodeTelephone() + "/"
+	for nom, type_ := range map[string]string{"piege.html": "application/octet-stream", "outil.exe": "application/octet-stream", "clip.mp4": "video/mp4", "photo.jpg": "image/jpeg"} {
+		req, _ := http.NewRequest("PUT", basePC+"api/partages?nom="+url.QueryEscape(nom), strings.NewReader("<script>alert(1)</script>"))
+		r, err := http.DefaultClient.Do(req)
+		if err != nil || r.StatusCode != 201 {
+			t.Fatalf("%s : ajout %v %d", nom, err, r.StatusCode)
+		}
+		var p Partage
+		json.NewDecoder(r.Body).Decode(&p)
+		r, _ = http.Get(baseTel + "partages/" + p.ID + "/" + url.PathEscape(p.Nom))
+		if ct := r.Header.Get("Content-Type"); ct != type_ {
+			t.Errorf("%s : Content-Type %q, attendu %q", nom, ct, type_)
+		}
+		if csp := r.Header.Get("Content-Security-Policy"); !strings.Contains(csp, "sandbox") {
+			t.Errorf("%s : CSP %q sans sandbox", nom, csp)
+		}
+		if cd := r.Header.Get("Content-Disposition"); !strings.HasPrefix(cd, "attachment;") {
+			t.Errorf("%s : Content-Disposition %q", nom, cd)
+		}
 	}
 }

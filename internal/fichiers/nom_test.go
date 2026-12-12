@@ -33,10 +33,44 @@ func TestNomSur(t *testing.T) {
 	}
 }
 
-func TestNomSurRefuseLesTypesNonMedia(t *testing.T) {
-	for _, n := range []string{"virus.exe", "script.bat", "a.mp4.exe", "page.html", "sans_extension", "lien.lnk", "x.ps1", ""} {
-		if _, err := NomSur(n); err != ErrType {
+func TestNomSurAccepteTousLesTypes(t *testing.T) {
+	cas := map[string]string{
+		"rapport.pdf":        "rapport.pdf",
+		"notes.txt":          "notes.txt",
+		"archive.zip":        "archive.zip",
+		"musique.mp3":        "musique.mp3",
+		"setup.exe":          "setup.exe",
+		"page.html":          "page.html",
+		"LISEZMOI":           "LISEZMOI",
+		"../../a.mp4.exe":    "a.mp4.exe",
+		"CON":                "fichier",
+		"nul.tar.gz":         "fichier.gz",
+		"  devis 2026.docx ": "devis 2026.docx",
+	}
+	for entree, attendu := range cas {
+		got, err := NomSur(entree)
+		if err != nil || got != attendu {
+			t.Errorf("NomSur(%q) = %q, %v ; attendu %q", entree, got, err, attendu)
+		}
+	}
+}
+
+func TestNomSurRefuseLeNomVide(t *testing.T) {
+	for _, n := range []string{"", "   ", "..", "/", `C:\`} {
+		if _, err := NomSur(n); err != ErrNom {
 			t.Errorf("NomSur(%q) devrait être refusé, err = %v", n, err)
+		}
+	}
+}
+
+func TestEstProgramme(t *testing.T) {
+	for nom, attendu := range map[string]bool{
+		"setup.EXE": true, "outil.msi": true, "script.ps1": true, "lance.bat": true, "x.cmd": true,
+		"app.apk": true, "raccourci.lnk": true, "lanceur.desktop": true, "macro.vbs": true, "a.js": true, "install.sh": true,
+		"photo.jpg": false, "devis.pdf": false, "clip.MOV": false, "notes.txt": false, "LISEZMOI": false,
+	} {
+		if got := EstProgramme(nom); got != attendu {
+			t.Errorf("EstProgramme(%q) = %v ; attendu %v", nom, got, attendu)
 		}
 	}
 }

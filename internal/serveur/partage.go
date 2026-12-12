@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"mime"
 	"net/http"
 	"net/url"
 	"os"
@@ -69,7 +70,7 @@ func nettoyerRestes() {
 func (s *Serveur) ajouterPartage(w http.ResponseWriter, r *http.Request) {
 	nom, err := fichiers.NomSur(r.URL.Query().Get("nom"))
 	if err != nil {
-		repondreErreur(w, http.StatusUnsupportedMediaType, err.Error())
+		repondreErreur(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	n := r.ContentLength
@@ -166,7 +167,22 @@ func (s *Serveur) telecharger(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename*=UTF-8''%s", url.PathEscape(p.Nom)))
+	// Le fichier est téléchargé, jamais affiché : seuls les vrais types photo et vidéo gardent leur type
+	// (pour « Enregistrer la vidéo » sur iPhone), tout le reste passe en octets bruts, et la page est
+	// isolée (sandbox) au cas où un navigateur l'afficherait quand même.
+	w.Header().Set("Content-Type", typePartage(p.Nom))
+	w.Header().Set("Content-Security-Policy", "sandbox; default-src 'none'")
 	w.Header().Set("ETag", `"`+p.ID+`"`)
 	// ServeContent gère Range et If-Range : un téléchargement coupé reprend où il s'était arrêté.
 	http.ServeContent(w, r, p.Nom, fi.ModTime(), f)
+}
+
+// typePartage renvoie le type MIME d'un fichier partagé : image/* ou video/* pour les photos et vidéos,
+// application/octet-stream pour tout le reste (HTML, SVG, scripts, programmes...).
+func typePartage(nom string) string {
+	t := mime.TypeByExtension(strings.ToLower(filepath.Ext(nom)))
+	if t, _, _ = strings.Cut(t, ";"); (strings.HasPrefix(t, "video/") || strings.HasPrefix(t, "image/")) && t != "image/svg+xml" {
+		return t
+	}
+	return "application/octet-stream"
 }

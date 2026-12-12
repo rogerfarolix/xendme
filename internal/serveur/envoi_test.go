@@ -13,6 +13,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -192,8 +193,8 @@ func TestDisquePleinAnnonceAvantLEnvoi(t *testing.T) {
 func TestEnvoiRefuse(t *testing.T) {
 	s, ts, d := nouveauTest(t)
 	c := client{t, ts.URL + "/" + s.CodeTelephone() + "/"}
-	if code, _ := c.creer("virus.exe", 10, 0); code != 415 {
-		t.Errorf("exe : %d", code)
+	if code, _ := c.creer("   ", 10, 0); code != 400 {
+		t.Errorf("nom vide : %d", code)
 	}
 	if code, _ := c.creer("gros.mp4", 51<<20, 0); code != 413 {
 		t.Errorf("trop gros : %d", code)
@@ -380,5 +381,33 @@ func TestPositionAnnonceeToujoursAlignee(t *testing.T) {
 	}
 	if code, rep := c.morceau(id, 1<<20, m); code != 409 || int64(rep["recu"].(float64)) != 1<<20 {
 		t.Fatalf("409 pendant l'écriture : %d recu=%v, attendu %d", code, rep["recu"], 1<<20)
+	}
+}
+
+func TestTousLesTypesRecusEtProgrammesSignales(t *testing.T) {
+	s, ts, d := nouveauTest(t)
+	c := client{t, ts.URL + "/" + s.CodeTelephone() + "/"}
+	for _, nom := range []string{"devis.pdf", "outil.exe", "LISEZMOI"} {
+		corps := aleatoire(1000)
+		if fin := envoyerAvecEmpreinte(t, c, nom, corps, 1<<20, hexSha(corps)); fin["verifie"] != "identique" {
+			t.Fatalf("%s : %v", nom, fin)
+		}
+		if b, err := os.ReadFile(filepath.Join(d, nom)); err != nil || !bytes.Equal(b, corps) {
+			t.Fatalf("%s : fichier absent ou différent (%v)", nom, err)
+		}
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	programme := map[string]bool{}
+	for _, r := range s.recus {
+		programme[r.Nom] = r.Programme
+	}
+	if programme["devis.pdf"] || !programme["outil.exe"] || programme["LISEZMOI"] {
+		t.Fatalf("programmes signalés : %v", programme)
+	}
+	if runtime.GOOS == "windows" {
+		if b, err := os.ReadFile(filepath.Join(d, "outil.exe") + ":Zone.Identifier"); err != nil || !strings.Contains(string(b), "ZoneId=3") {
+			t.Fatalf("le fichier reçu doit porter la marque « venu d'ailleurs » de Windows : %q %v", b, err)
+		}
 	}
 }

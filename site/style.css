@@ -270,3 +270,20 @@ details p { margin: 0 28px; padding: 14px 0 18px; border-top: 1px solid #2d2d34;
   .aide-pied { flex-direction: column-reverse; gap: 10px; }
   .aide-pied button { width: 100%; text-align: center; }
 }
+
+/* Compteur de téléchargements */
+.compteur { display: inline-block; margin-top: 12px; padding: 4px 14px; border-radius: 999px; background: #ffffff0d; color: #cfcfd6; font-size: 13px; line-height: 24px; }
+.compteur[hidden] { display: none; }
+
+/* Tes données */
+.donnees { display: grid; grid-template-columns: 1fr 1.35fr; gap: 60px; margin-top: 110px; align-items: start; }
+.donnees h2 { line-height: 64px; }
+.donnees-tete .intro { margin-top: 14px; }
+.donnees-liste { display: grid; gap: 16px; }
+.donnees-liste article { display: flex; gap: 20px; align-items: flex-start; background: var(--carte); border-radius: 20px; padding: 24px; }
+.tuile.petite { flex: none; width: 64px; height: 64px; border-radius: 20px; }
+.tuile.petite svg { width: 30px; height: 30px; }
+.donnees-liste h3 { font-size: 17px; line-height: 26px; }
+.donnees-liste p { color: var(--gris); margin-top: 6px; line-height: 25px; }
+@media (max-width: 900px) { .donnees { grid-template-columns: 1fr; gap: 26px; } }
+@media (max-width: 640px) { .donnees { margin-top: 80px; } .donnees h2 { line-height: 40px; } .donnees-liste article { padding: 18px; gap: 14px; } .tuile.petite { width: 52px; height: 52px; border-radius: 16px; } }

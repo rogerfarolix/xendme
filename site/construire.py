@@ -69,6 +69,7 @@ MODELE = Template("""<!doctype html>
     <a class="logo" href="${chemin}">${logo1}<span>XendMe</span></a>
     <nav aria-label="${nav_label}">
       <a class="lien" href="#comment">${nav_comment}</a>
+      <a class="lien" href="#donnees">${nav_donnees}</a>
       <a class="lien" href="#questions">${nav_questions}</a>
       <a class="bouton" href="#telecharger">${nav_telecharger}</a>
     </nav>
@@ -87,6 +88,7 @@ MODELE = Template("""<!doctype html>
     <p class="chapo">${chapo}</p>
     <a class="bouton" href="${dl}xendme-windows-amd64.exe" data-aide="windows">${cta_windows}</a>
     <p class="precision">${precision}</p>
+    <p class="compteur" data-compteur data-un="${compteur_un}" data-plusieurs="${compteur_plusieurs}" hidden></p>
     <div class="vitrine">
       <img class="courbe" src="/img/deco/courbe.svg" alt="" width="1446" height="474">
       <div class="ecran">
@@ -174,6 +176,19 @@ MODELE = Template("""<!doctype html>
     </div>
   </section>
 
+  <section class="cadre donnees" id="donnees">
+    <div class="donnees-tete">
+      <h2>${h2_donnees}</h2>
+      <p class="intro">${donnees_intro}</p>
+    </div>
+    <div class="donnees-liste">
+      <article><div class="tuile petite">${i_maison}</div><div><h3>${d1_titre}</h3><p>${d1_texte}</p></div></article>
+      <article><div class="tuile petite">${i_compte}</div><div><h3>${d2_titre}</h3><p>${d2_texte}</p></div></article>
+      <article><div class="tuile petite">${i_qualite}</div><div><h3>${d3_titre}</h3><p>${d3_texte}</p></div></article>
+      <article><div class="tuile petite vive">${i_code}</div><div><h3>${d4_titre}</h3><p>${d4_texte}</p></div></article>
+    </div>
+  </section>
+
   <section class="cadre questions" id="questions">
     <h2>${h2_faq}</h2>
     <div class="colonnes-faq"><div>${faq_a}</div><div>${faq_b}</div></div>
@@ -187,7 +202,7 @@ MODELE = Template("""<!doctype html>
         <p>${pied_texte}</p></div>
       <div class="liens">
         <h4>${pied_sections}</h4>
-        <ul><li><a href="#garanties">${pied_atouts}</a></li><li><a href="#comment">${nav_comment}</a></li><li><a href="#telecharger">${nav_telecharger}</a></li><li><a href="#questions">${nav_questions}</a></li></ul>
+        <ul><li><a href="#garanties">${pied_atouts}</a></li><li><a href="#comment">${nav_comment}</a></li><li><a href="#telecharger">${nav_telecharger}</a></li><li><a href="#donnees">${nav_donnees}</a></li><li><a href="#questions">${nav_questions}</a></li></ul>
         <ul><li><a href="${depot}">GitHub</a></li><li><a href="${depot}/blob/main/LICENSE">${pied_licence}</a></li><li><a href="${depot}/releases">${pied_versions}</a></li><li><a href="${depot}/blob/main/docs/PREMIER_ENVOI.md">${pied_guide}</a></li></ul>
         <ul><li><a href="/" data-langue="fr" hreflang="fr">Français</a></li><li><a href="/en/" data-langue="en" hreflang="en">English</a></li><li><a href="https://roger.nealix.org">${pied_contact}</a></li></ul>
       </div>
@@ -258,6 +273,7 @@ MODELE = Template("""<!doctype html>
 </div>
 </dialog>
 <script src="/langue.js"></script>
+<script src="/compteur.js?v=${version_compteur}"></script>
 <script src="/aide.js?v=${version_js}"></script>
 </body>
 </html>
@@ -281,7 +297,8 @@ def fr_typo(s):
 
 FAQ_FR = [
     ("C'est vraiment gratuit ?", "Oui. XendMe est open source (licence Apache 2.0) et ne coûte rien : pas d'abonnement, pas de version payante, pas de publicité."),
-    ("Mes vidéos passent-elles par Internet ?", "Non. Elles vont directement du téléphone au PC, par ton Wi-Fi. Aucun serveur ne les voit passer, et XendMe ne collecte aucune donnée."),
+    ("Mes fichiers passent-ils par Internet ?", "Non. Ils vont directement du téléphone au PC, par ton Wi-Fi. Aucun serveur ne les voit passer, ni le nôtre ni un autre, et XendMe ne collecte aucune donnée. Le détail est dans « Tes données »."),
+    ("Quels fichiers puis-je envoyer ?", "Tous : vidéos, photos, PDF, documents, archives, musique. Un programme reçu (.exe, .apk, script...) est signalé sur le PC, et Windows affiche son avertissement avant de l'ouvrir. N'ouvre un programme que si tu sais d'où il vient."),
     ("Faut-il une application sur le téléphone ?", "Non. Le QR code ouvre une page dans le navigateur du téléphone (Safari sur iPhone, Chrome sur Android). C'est tout."),
     ("L'iPhone garde-t-il la qualité de mes vidéos ?", "Oui, si tu passes par « Choisir un fichier ». Depuis la Photothèque, iOS compresse les vidéos avant de les donner à la page (environ 2,5 fois moins de données) ; par l'app Fichiers, la vidéo arrive telle que filmée, en HEVC. XendMe te guide et te prévient si une vidéo a été compressée par iOS."),
     ("Et si le Wi-Fi coupe pendant l'envoi ?", "L'envoi reprend tout seul là où il s'était arrêté, sans tout renvoyer. Garde juste l'écran du téléphone allumé."),
@@ -292,7 +309,8 @@ FAQ_FR = [
 
 FAQ_EN = [
     ("Is it really free?", "Yes. XendMe is open source (Apache 2.0 license) and costs nothing: no subscription, no paid tier, no ads."),
-    ("Do my videos go through the internet?", "No. They go straight from the phone to the PC over your Wi-Fi. No server sees them, and XendMe collects no data."),
+    ("Do my files go through the internet?", "No. They go straight from the phone to the PC over your Wi-Fi. No server sees them, ours or anyone else's, and XendMe collects no data. Details are in “Your data”."),
+    ("Which files can I send?", "Any file: videos, photos, PDFs, documents, archives, music. A received program (.exe, .apk, script...) is flagged on the PC, and Windows shows its warning before opening it. Only open a program if you know where it came from."),
     ("Do I need an app on the phone?", "No. The QR code opens a page in the phone's browser (Safari on iPhone, Chrome on Android). That's it."),
     ("Does the iPhone keep my video quality?", "Yes, if you use “Choose File”. From the Photo Library, iOS compresses videos before handing them to the page (about 2.5 times less data); through the Files app, the video arrives exactly as filmed, in HEVC. XendMe guides you and warns you if iOS compressed a video."),
     ("What if the Wi-Fi drops during a transfer?", "The transfer picks up where it left off, without starting over. Just keep the phone screen on."),
@@ -303,33 +321,39 @@ FAQ_EN = [
 
 FR = dict(
     lang="fr", chemin="/", img_pc="app-pc.webp", img_tel="app-tel.webp", et="et",
-    titre_page="XendMe : tes vidéos du téléphone au PC, en qualité d'origine",
-    description="Envoie tes vidéos et tes photos de l'iPhone ou d'Android vers ton PC Windows ou Linux par le Wi-Fi, en qualité d'origine. Sans compte, sans app sur le téléphone, gratuit et open source.",
-    nav_label="Menu principal", nav_comment="Comment ça marche", nav_telecharger="Télécharger", nav_questions="Questions",
+    titre_page="XendMe : tes vidéos et tes fichiers du téléphone au PC, en qualité d'origine",
+    description="Envoie tes vidéos, tes photos et tous tes fichiers de l'iPhone ou d'Android vers ton PC Windows ou Linux par le Wi-Fi, en qualité d'origine. Sans compte, sans app sur le téléphone, gratuit et open source.",
+    nav_label="Menu principal", nav_comment="Comment ça marche", nav_telecharger="Télécharger", nav_questions="Questions", nav_donnees="Tes données",
     h1_a="Du téléphone au PC,", h1_b="sans rien abîmer",
-    chapo="XendMe envoie tes vidéos de ton iPhone ou de ton Android vers ton PC, en qualité d'origine, par ton Wi-Fi. Pas de compte, rien à installer sur le téléphone.",
+    chapo="XendMe envoie tes vidéos, tes photos et tous tes fichiers de ton iPhone ou de ton Android vers ton PC, en qualité d'origine, par ton Wi-Fi. Pas de compte, rien à installer sur le téléphone.",
     cta_windows="Télécharger pour Windows",
-    precision="Gratuit et open source. Windows 10 et 11, Ubuntu et Debian.",
-    alt_pc="La fenêtre de XendMe sur le PC : téléphone connecté, deux vidéos reçues marquées identiques à l'original.",
-    alt_tel="La page de XendMe sur l'iPhone : les deux vidéos envoyées, reçues sur le PC et identiques à l'original.",
+    precision="Gratuit et open source. Windows 10 et 11, Ubuntu et Debian.", compteur_un="{n} téléchargement, compté par GitHub", compteur_plusieurs="{n} téléchargements, comptés par GitHub",
+    alt_pc="La fenêtre de XendMe sur le PC : téléphone connecté, une vidéo et un PDF reçus, marqués identiques à l'original.",
+    alt_tel="La page de XendMe sur l'iPhone : une vidéo et un PDF envoyés, reçus sur le PC et identiques à l'original.",
     h2_garanties="Ce que XendMe garde intact",
     garanties_intro="WhatsApp et Telegram compressent tes vidéos. AirDrop s'arrête aux appareils Apple. XendMe envoie le fichier tel qu'il est sorti de ton téléphone.",
     b1_titre="Qualité d'origine, prouvée", b1_texte="Aucune recompression. Le PC compare l'empreinte du fichier reçu à celle du téléphone et affiche « identique à l'original ».",
     b2_titre="Le Wi-Fi coupe ? Ça reprend", b2_texte="La vidéo part par morceaux vérifiés un par un. Si la connexion saute, l'envoi repart là où il s'était arrêté.",
-    b3_titre="Dans les deux sens", b3_texte="Glisse une vidéo dans la fenêtre du PC : elle apparaît sur le téléphone avec un bouton Télécharger.",
+    b3_titre="Tous tes fichiers, dans les deux sens", b3_texte="Vidéos, photos, PDF, archives, musique : glisse un fichier dans la fenêtre du PC, il apparaît sur le téléphone avec un bouton Télécharger.",
     b4_titre="Sans compte", b4_texte="Pas d'inscription, pas d'e-mail, pas d'application sur le téléphone. Un QR code et c'est parti.",
     b5_titre="Rien ne sort de chez toi", b5_texte="Les fichiers vont directement du téléphone au PC par ton Wi-Fi. Aucun serveur entre les deux, aucune télémétrie.",
     b6_titre="Gratuit et open source", b6_texte="Pas d'abonnement, pas de publicité. Le code est public sous licence Apache 2.0.",
     h2_comment="Trois gestes, c'est tout",
     e1_titre="Lance XendMe sur le PC.", e1_texte="Sa fenêtre s'ouvre avec un QR code.",
     e2_titre="Scanne-le avec ton téléphone,", e2_texte="sur le même Wi-Fi. La page d'envoi s'ouvre dans le navigateur.",
-    e3_titre="Choisis tes vidéos.", e3_texte="Elles arrivent dans le dossier Vidéos du PC, avec leur nom et leur date.",
+    e3_titre="Choisis tes fichiers.", e3_texte="Ils arrivent dans le dossier Vidéos du PC, avec leur nom et leur date.",
     h2_appareils="Fonctionne avec ce que tu as déjà",
     appel_sur="Gratuit, pour toujours",
     h2_fin="Envoie ta prochaine vidéo en qualité d'origine",
     h2_dl="Télécharger XendMe", dl_intro="Un seul fichier, rien d'autre à installer. Sur le téléphone, rien à installer non plus.",
     win_smartscreen="Windows affiche « Windows a protégé votre ordinateur » parce que XendMe n'est pas signé par un éditeur payant : clique sur « Informations complémentaires » puis « Exécuter quand même ». Au premier lancement, autorise XendMe sur les réseaux privés.",
     linux_install="Sous Linux :", fin_github="Voir le code sur GitHub",
+    h2_donnees="Tes données restent chez toi",
+    donnees_intro="Personne d'autre que toi ne voit tes fichiers, pas même nous. Voici exactement ce qui passe par où.",
+    d1_titre="Tes fichiers ne passent par aucun serveur", d1_texte="Ils vont directement du téléphone au PC, sur ton Wi-Fi. Ni nous ni personne d'autre ne peut les voir : ils ne sortent jamais de ton réseau.",
+    d2_titre="L'application ne contacte jamais Internet", d2_texte="Pas de compte, pas de statistiques, pas de publicité. XendMe marche même sans connexion Internet, du moment que le téléphone et le PC sont sur le même Wi-Fi.",
+    d3_titre="Le site, lui, garde un journal des visites", d3_texte="Comme tout site web, notre serveur note l'adresse IP et la page vue de chaque visite du site. Aucun cookie, aucun outil de mesure d'audience. Le fichier se télécharge depuis GitHub, qui voit aussi ton adresse.",
+    d4_titre="Tu peux tout vérifier", d4_texte="Le code de XendMe est public sur GitHub : n'importe qui peut lire ce qu'il fait. Le compteur de téléchargements vient de GitHub, il ne dit rien sur toi.",
     h2_faq="Questions fréquentes",
     aide_sur="Avant de télécharger", aide_titre="Ouvrir XendMe en 4 clics", aide_fermer="Fermer",
     aide_precedent="Précédent", aide_suivant="Suivant", aide_fin="J'ai compris, télécharger",
@@ -345,40 +369,46 @@ FR = dict(
     pf_prive="Réseaux privés, tels qu'un réseau domestique ou professionnel", pf_public="Réseaux publics, tels que ceux des aéroports et des cafés",
     pf_autoriser="Autoriser", pf_annuler="Annuler",
     a4_astuce="C'est tout. La fenêtre de XendMe s'ouvre avec un QR code : scanne-le avec ton téléphone.",
-    pied_texte="Tes vidéos du téléphone au PC, et l'inverse, en qualité d'origine.", pied_sections="Liens", pied_atouts="Points forts",
+    pied_texte="Tes vidéos et tes fichiers du téléphone au PC, et l'inverse, en qualité d'origine.", pied_sections="Liens", pied_atouts="Points forts",
     pied_licence="Licence Apache 2.0", pied_versions="Versions", pied_guide="Guide du premier envoi", pied_contact="Contact",
     pied_copyright="© 2026 Roger Gnanih.", pied_vie_privee="Ce site n'utilise ni cookie ni mesure d'audience. Mise en page d'après le modèle gratuit d'inkyy.com.",
 )
 
 EN = dict(
     lang="en", chemin="/en/", img_pc="app-pc-en.webp", img_tel="app-tel-en.webp", et="and",
-    titre_page="XendMe: your videos from phone to PC, in original quality",
-    description="Send videos and photos from your iPhone or Android to your Windows or Linux PC over Wi-Fi, in original quality. No account, no phone app, free and open source.",
-    nav_label="Main menu", nav_comment="How it works", nav_telecharger="Download", nav_questions="Questions",
+    titre_page="XendMe: your videos and files from phone to PC, in original quality",
+    description="Send videos, photos and any file from your iPhone or Android to your Windows or Linux PC over Wi-Fi, in original quality. No account, no phone app, free and open source.",
+    nav_label="Main menu", nav_comment="How it works", nav_telecharger="Download", nav_questions="Questions", nav_donnees="Your data",
     h1_a="From phone to PC,", h1_b="nothing lost",
-    chapo="XendMe sends videos from your iPhone or Android to your PC in original quality, over your Wi-Fi. No account, nothing to install on the phone.",
+    chapo="XendMe sends videos, photos and any file from your iPhone or Android to your PC in original quality, over your Wi-Fi. No account, nothing to install on the phone.",
     cta_windows="Download for Windows",
-    precision="Free and open source. Windows 10 and 11, Ubuntu and Debian.",
-    alt_pc="The XendMe window on the PC: phone connected, two received videos marked identical to the original.",
-    alt_tel="The XendMe page on the iPhone: both videos sent, received on the PC and identical to the original.",
+    precision="Free and open source. Windows 10 and 11, Ubuntu and Debian.", compteur_un="{n} download, counted by GitHub", compteur_plusieurs="{n} downloads, counted by GitHub",
+    alt_pc="The XendMe window on the PC: phone connected, a video and a PDF received, marked identical to the original.",
+    alt_tel="The XendMe page on the iPhone: a video and a PDF sent, received on the PC and identical to the original.",
     h2_garanties="What XendMe keeps intact",
     garanties_intro="WhatsApp and Telegram compress your videos. AirDrop stops at Apple devices. XendMe sends the file exactly as it left your phone.",
     b1_titre="Original quality, proven", b1_texte="No recompression. The PC compares the received file's fingerprint with the phone's and shows “identical to the original”.",
     b2_titre="Wi-Fi drops? It resumes", b2_texte="The video goes in pieces, each one checked. If the connection drops, the transfer picks up where it left off.",
-    b3_titre="Both ways", b3_texte="Drop a video into the PC window: it shows up on the phone with a Download button.",
+    b3_titre="Any file, both ways", b3_texte="Videos, photos, PDFs, archives, music: drop a file into the PC window and it shows up on the phone with a Download button.",
     b4_titre="No account", b4_texte="No sign-up, no email, no app on the phone. Scan a QR code and go.",
     b5_titre="Nothing leaves your home", b5_texte="Files go straight from the phone to the PC over your Wi-Fi. No server in between, no telemetry.",
     b6_titre="Free and open source", b6_texte="No subscription, no ads. The code is public under the Apache 2.0 license.",
     h2_comment="Three steps, that's it",
     e1_titre="Start XendMe on the PC.", e1_texte="Its window opens with a QR code.",
     e2_titre="Scan it with your phone,", e2_texte="on the same Wi-Fi. The upload page opens in the browser.",
-    e3_titre="Pick your videos.", e3_texte="They land in the PC's Videos folder, with their name and date.",
+    e3_titre="Pick your files.", e3_texte="They land in the PC's Videos folder, with their name and date.",
     h2_appareils="Works with what you already have",
     appel_sur="Free, forever",
     h2_fin="Send your next video in original quality",
     h2_dl="Download XendMe", dl_intro="One file, nothing else to install. Nothing to install on the phone either.",
     win_smartscreen="Windows shows “Windows protected your PC” because XendMe is not signed by a paid publisher: click “More info”, then “Run anyway”. On first launch, allow XendMe on private networks.",
     linux_install="On Linux:", fin_github="View the code on GitHub",
+    h2_donnees="Your data stays with you",
+    donnees_intro="Nobody but you sees your files, not even us. Here is exactly what goes where.",
+    d1_titre="Your files never touch a server", d1_texte="They go straight from the phone to the PC over your Wi-Fi. Neither we nor anyone else can see them: they never leave your network.",
+    d2_titre="The app never contacts the internet", d2_texte="No account, no analytics, no ads. XendMe even works without an internet connection, as long as the phone and the PC are on the same Wi-Fi.",
+    d3_titre="The website does keep a visit log", d3_texte="Like any website, our server records the IP address and page of each visit to this site. No cookies, no analytics tools. The app downloads from GitHub, which also sees your address.",
+    d4_titre="You can check everything", d4_texte="XendMe's code is public on GitHub: anyone can read what it does. The download counter comes from GitHub and says nothing about you.",
     h2_faq="Frequently asked questions",
     aide_sur="Before you download", aide_titre="Open XendMe in 4 clicks", aide_fermer="Close",
     aide_precedent="Back", aide_suivant="Next", aide_fin="Got it, download",
@@ -394,7 +424,7 @@ EN = dict(
     pf_prive="Private networks, such as my home or work network", pf_public="Public networks, such as those in airports and coffee shops",
     pf_autoriser="Allow", pf_annuler="Cancel",
     a4_astuce="That's it. The XendMe window opens with a QR code: scan it with your phone.",
-    pied_texte="Your videos from phone to PC, and back, in original quality.", pied_sections="Links", pied_atouts="Highlights",
+    pied_texte="Your videos and files from phone to PC, and back, in original quality.", pied_sections="Links", pied_atouts="Highlights",
     pied_licence="Apache 2.0 license", pied_versions="Releases", pied_guide="First transfer guide (French)", pied_contact="Contact",
     pied_copyright="© 2026 Roger Gnanih.", pied_vie_privee="This site uses no cookies and no analytics. Layout based on the free template by inkyy.com.",
 )
@@ -403,6 +433,7 @@ EN = dict(
 # télécharge la nouvelle dès qu'elle change.
 VERSION_CSS = hashlib.sha256((ICI / "style.css").read_bytes()).hexdigest()[:10]
 VERSION_JS = hashlib.sha256((ICI / "aide.js").read_bytes()).hexdigest()[:10]
+VERSION_COMPTEUR = hashlib.sha256((ICI / "compteur.js").read_bytes()).hexdigest()[:10]
 
 COMMUN = {f"i_{n}": icone(n) for n in ("qualite", "reprise", "sens", "compte", "maison", "code")}
 COMMUN.update({f"i_{n}": icone(n, 30) for n in ("telephone", "portable", "tablette")})
@@ -413,7 +444,7 @@ for textes, paires, sortie in ((FR, FAQ_FR, ICI / "index.html"), (EN, FAQ_EN, IC
         brut = {k: (fr_typo(v) if k not in ("chemin", "lang", "img_pc", "img_tel") else v) for k, v in brut.items()}
         paires = [(fr_typo(q), fr_typo(r)) for q, r in paires]
     brut["faq_a"], brut["faq_b"] = faq(paires)
-    valeurs = dict(brut, depot=DEPOT, dl=DL, version_css=VERSION_CSS, version_js=VERSION_JS, logo1=logo(1), logo2=logo(2), logo3=logo(3), **COMMUN)
+    valeurs = dict(brut, depot=DEPOT, dl=DL, version_css=VERSION_CSS, version_js=VERSION_JS, version_compteur=VERSION_COMPTEUR, logo1=logo(1), logo2=logo(2), logo3=logo(3), **COMMUN)
     # « Wi-Fi » ne doit jamais être coupé en fin de ligne : trait d'union insécable.
     valeurs = {k: (v.replace("Wi-Fi", "Wi‑Fi") if isinstance(v, str) else v) for k, v in valeurs.items()}
     sortie.parent.mkdir(exist_ok=True)
