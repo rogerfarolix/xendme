@@ -121,7 +121,8 @@ async function envoyer(f, l) {
         let url = 'api/envois/' + id + '?debut=' + recu + '&crc=' + crc32(octets);
         const dernier = fin === f.size;
         if (dernier) {
-          if (hache === depart) { empreinte.update(octets); hache = fin; }
+          // L'empreinte doit couvrir tout le fichier avant d'être envoyée.
+          if (hache === depart) { empreinte.update(octets); hache = fin; } else if (hache < fin) await rattraper(fin);
           url += '&empreinte=' + empreinte.hex();
         }
         // Envoyés sous forme de Blob construit sur ces mêmes octets : bien plus rapide qu'un tableau sous Chrome.
@@ -134,10 +135,22 @@ async function envoyer(f, l) {
         afficher(recu);
         if (r.fini) { finir(r); return; }
       }
+      // Tout est reçu mais le PC n'a pas encore rendu son verdict (il relit le fichier) : on l'attend.
+      l.etat(t('tel.verificationPC'));
+      await pause(1500);
+      const etat = await requete('GET', 'api/envois/' + id);
+      recu = etat.recu;
+      if (etat.fini) { finir(etat); return; }
+      continue;
     } catch (e) {
       if (e.statut === 404) { l.etat(t('tel.expire'), 'ko'); bandeau(t('tel.expire')); return; }
       // Le PC dit où il en est (position inattendue, morceau coupé) : on repart de là.
-      if (e.corps.recu !== undefined) { recu = e.corps.recu; afficher(recu); continue; }
+      if (e.corps.recu !== undefined) {
+        recu = e.corps.recu;
+        afficher(recu);
+        if (e.statut === 409) await pause(500); // l'ancien morceau est encore en cours côté PC
+        continue;
+      }
       // Morceau abîmé en route : le PC l'a retiré, on le renvoie (trois fois au plus).
       if (e.statut === 422 && ++abimes <= 3) continue;
       if (e.statut) { l.etat(t('tel.echec', { raison: raison(e) }), 'ko'); return; }

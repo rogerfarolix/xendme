@@ -65,6 +65,7 @@ type envoi struct {
 	taille                         int64
 	modifie                        time.Time
 	recu                           atomic.Int64
+	valide                         atomic.Int64 // position validée : fin du dernier morceau traité (annoncée au téléphone)
 	ecriture                       sync.Mutex   // un seul morceau à la fois
 	fini                           bool         // protégé par Serveur.mu
 	nomFinal                       string       // protégé par Serveur.mu
@@ -73,6 +74,9 @@ type envoi struct {
 }
 
 func (e *envoi) recuLu() int64 { return e.recu.Load() }
+
+// valideLu est la seule position annoncée au téléphone : jamais au milieu d'un morceau en cours d'écriture.
+func (e *envoi) valideLu() int64 { return e.valide.Load() }
 
 type demandeEnvoi struct {
 	Nom     string `json:"nom"`
@@ -102,7 +106,7 @@ func (s *Serveur) creerEnvoi(w http.ResponseWriter, r *http.Request) {
 	s.elaguer()
 	if e, ok := s.parCle[cle]; ok && !e.fini {
 		e.activite.Store(time.Now().UnixMilli())
-		repondreJSON(w, http.StatusOK, map[string]any{"id": e.id, "recu": e.recuLu()})
+		repondreJSON(w, http.StatusOK, map[string]any{"id": e.id, "recu": e.valideLu()})
 		return
 	}
 	// Place nécessaire : ce fichier plus ce qui reste à recevoir pour les envois déjà ouverts.
@@ -155,7 +159,7 @@ func (s *Serveur) etatEnvoi(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.mu.Lock()
-	rep := map[string]any{"recu": e.recuLu(), "taille": e.taille, "fini": e.fini, "nom": e.nomFinal, "verifie": e.verifie}
+	rep := map[string]any{"recu": e.valideLu(), "taille": e.taille, "fini": e.fini, "nom": e.nomFinal, "verifie": e.verifie}
 	s.mu.Unlock()
 	repondreJSON(w, http.StatusOK, rep)
 }
@@ -167,10 +171,11 @@ func (s *Serveur) morceau(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !e.ecriture.TryLock() {
-		repondreJSON(w, http.StatusConflict, map[string]any{"erreur": "morceau déjà en cours", "recu": e.recuLu()})
+		repondreJSON(w, http.StatusConflict, map[string]any{"erreur": "morceau déjà en cours", "recu": e.valideLu()})
 		return
 	}
 	defer e.ecriture.Unlock()
+	defer func() { e.valide.Store(e.recuLu()) }() // s'exécute avant Unlock
 
 	debut, err := strconv.ParseInt(r.URL.Query().Get("debut"), 10, 64)
 	crcAttendu, errCRC := strconv.ParseUint(r.URL.Query().Get("crc"), 16, 32)

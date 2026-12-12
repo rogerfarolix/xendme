@@ -352,3 +352,33 @@ func TestEmpreinteIllisible(t *testing.T) {
 		t.Fatal("rien ne doit être écrit")
 	}
 }
+
+// Pendant l'écriture d'un morceau, le POST et le 409 ne doivent annoncer que la position validée
+// (fin du dernier morceau complet), jamais une position au milieu du morceau en cours.
+func TestPositionAnnonceeToujoursAlignee(t *testing.T) {
+	s, ts, _ := nouveauTest(t)
+	c := client{t, ts.URL + "/" + s.CodeTelephone() + "/"}
+	corps := aleatoire(3 << 20)
+	_, rep := c.creer("aligne.mp4", int64(len(corps)), 7)
+	id := rep["id"].(string)
+	c.morceau(id, 0, corps[:1<<20])
+
+	// Morceau 1-2 Mo envoyé à moitié, connexion gardée ouverte : écriture en cours.
+	conn, err := net.Dial("tcp", strings.TrimPrefix(ts.URL, "http://"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	m := corps[1<<20 : 2<<20]
+	fmt.Fprintf(conn, "PUT /%s/api/envois/%s?debut=%d&crc=%x HTTP/1.1\r\nHost: x\r\nContent-Length: %d\r\n\r\n",
+		s.CodeTelephone(), id, 1<<20, crc32.ChecksumIEEE(m), len(m))
+	conn.Write(m[:len(m)/2])
+	time.Sleep(300 * time.Millisecond)
+
+	if _, rep := c.creer("aligne.mp4", int64(len(corps)), 7); int64(rep["recu"].(float64)) != 1<<20 {
+		t.Fatalf("POST pendant l'écriture : recu=%v, attendu %d", rep["recu"], 1<<20)
+	}
+	if code, rep := c.morceau(id, 1<<20, m); code != 409 || int64(rep["recu"].(float64)) != 1<<20 {
+		t.Fatalf("409 pendant l'écriture : %d recu=%v, attendu %d", code, rep["recu"], 1<<20)
+	}
+}

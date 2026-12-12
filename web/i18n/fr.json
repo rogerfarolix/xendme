@@ -62,5 +62,6 @@
   "temps.secondes": "{n} s",
   "temps.minutes": "{n} min",
   "temps.reste": "reste {duree}",
-  "tel.renomme": "Enregistré sous {nom}"
+  "tel.renomme": "Enregistré sous {nom}",
+  "tel.verificationPC": "Le PC vérifie que le fichier est identique à l'original"
 }

@@ -109,9 +109,21 @@ func main() {
 	fmt.Println("  Dossier      :", *dossier)
 	fmt.Println("Ferme XendMe (ou Ctrl+C) pour arrêter : le lien du téléphone ne marchera plus.")
 
-	arret, finSignaux := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	base, arreter := context.WithCancel(context.Background())
+	defer arreter()
+	arret, finSignaux := signal.NotifyContext(base, os.Interrupt, syscall.SIGTERM)
 	defer finSignaux()
-	switch choisirAffichage(runtime.GOOS, os.Getenv("XENDME_SANS_FENETRE") != "", *sansNav) {
+	// Sans console (application fenêtrée) ni fenêtre, il faut un moyen visible d'arrêter XendMe.
+	ouvrirNavigateur := func() {
+		ouvrir(urlPC)
+		if sansConsole() {
+			go func() {
+				information("XendMe", "XendMe est ouvert dans ton navigateur.\n\nClique sur OK pour arrêter XendMe : le lien du téléphone ne marchera plus.")
+				arreter()
+			}()
+		}
+	}
+	switch choisirAffichage(runtime.GOOS, os.Getenv("XENDME_SANS_FENETRE") != "", *sansNav, webview2Disponible()) {
 	case enFenetre:
 		go func() { <-arret.Done(); fermerFenetre() }()
 		if err := ouvrirFenetre(urlPC, "XendMe"); err == nil {
@@ -119,10 +131,10 @@ func main() {
 		} else {
 			log.Println("fenêtre indisponible, ouverture dans le navigateur :", err)
 		}
-		ouvrir(urlPC)
+		ouvrirNavigateur()
 		<-arret.Done()
 	case enNavigateur:
-		ouvrir(urlPC)
+		ouvrirNavigateur()
 		<-arret.Done()
 	default:
 		<-arret.Done()

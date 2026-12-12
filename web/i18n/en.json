@@ -62,5 +62,6 @@
   "temps.secondes": "{n} s",
   "temps.minutes": "{n} min",
   "temps.reste": "{duree} left",
-  "tel.renomme": "Saved as {nom}"
+  "tel.renomme": "Saved as {nom}",
+  "tel.verificationPC": "The PC is checking that the file is identical to the original"
 }

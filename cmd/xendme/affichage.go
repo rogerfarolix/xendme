@@ -14,12 +14,13 @@ const (
 // errPasDeFenetre : pas de fenêtre native possible (autre système, WebView2 absent).
 var errPasDeFenetre = errors.New("fenêtre native indisponible")
 
-// choisirAffichage : fenêtre sous Windows, sauf si XENDME_SANS_FENETRE est posée ; navigateur ailleurs.
-func choisirAffichage(goos string, sansFenetre, sansNav bool) affichage {
+// choisirAffichage : fenêtre sous Windows quand WebView2 est installé, sauf si XENDME_SANS_FENETRE est posée ;
+// navigateur sinon.
+func choisirAffichage(goos string, sansFenetre, sansNav, webview2 bool) affichage {
 	switch {
 	case sansNav:
 		return sansAffichage
-	case goos == "windows" && !sansFenetre:
+	case goos == "windows" && webview2 && !sansFenetre:
 		return enFenetre
 	default:
 		return enNavigateur
