@@ -15,131 +15,144 @@
 <meta property="og:url" content="https://xendme.nealix.org/en/">
 <meta property="og:image" content="https://xendme.nealix.org/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f5f1ea">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"XendMe","operatingSystem":"Windows, Linux","applicationCategory":"UtilitiesApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"license":"https://www.apache.org/licenses/LICENSE-2.0","url":"https://xendme.nealix.org/"}</script>
 </head>
 <body>
-<header class="menu">
-  <nav aria-label="Main menu">
-    <a class="logo" href="/en/"><img src="/favicon.svg" alt="" width="26" height="26">XendMe</a>
-    <a class="lien-menu" href="#comment">How it works</a>
-    <a class="lien-menu" href="#telecharger">Download</a>
-    <a class="lien-menu" href="#questions">Questions</a>
-    <a class="bouton plein petit" href="https://github.com/rogerfarolix/xendme">GitHub</a>
-  </nav>
-</header>
+<div class="haut">
+  <div class="lignes" aria-hidden="true"></div>
+  <img class="deco halo" src="/img/deco/halo.svg" alt="" width="538" height="538">
+  <img class="deco sphere s1" src="/img/deco/sphere.svg" alt="" width="136" height="136">
+  <img class="deco sphere s2" src="/img/deco/sphere.svg" alt="" width="136" height="136">
+  <img class="deco sphere s3" src="/img/deco/sphere.svg" alt="" width="136" height="136">
+
+  <header class="cadre menu">
+    <a class="logo" href="/en/"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9898"/><stop offset="1" stop-color="#8054ff"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lg1)"/><path d="M18 24h24l-6-6M46 40H22l6 6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>XendMe</span></a>
+    <nav aria-label="Main menu">
+      <a class="lien" href="#comment">How it works</a>
+      <a class="lien" href="#questions">Questions</a>
+      <a class="bouton" href="#telecharger">Download</a>
+    </nav>
+  </header>
+
+  <section class="accueil">
+    <h1>From phone to PC,<br>nothing lost</h1>
+    <p class="chapo">XendMe sends videos from your iPhone or Android to your PC in original quality, over your Wi‑Fi. No account, nothing to install on the phone.</p>
+    <a class="bouton" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-windows-amd64.exe">Download for Windows</a>
+    <p class="precision">Free and open source. Windows 10 and 11, Ubuntu and Debian.</p>
+    <div class="vitrine">
+      <img class="courbe" src="/img/deco/courbe.svg" alt="" width="1446" height="474">
+      <div class="ecran">
+        <img class="ecran-pc" src="/img/app-pc-en.webp" width="1770" height="1020" alt="The XendMe window on the PC: phone connected, two received videos marked identical to the original.">
+        <img class="ecran-tel" src="/img/app-tel-en.webp" width="590" height="989" alt="The XendMe page on the iPhone: both videos sent, received on the PC and identical to the original.">
+      </div>
+    </div>
+  </section>
+</div>
 
 <main>
-  <section class="accueil cadre">
-    <h1>From phone to PC.<span>Nothing lost.</span></h1>
-    <p class="chapo">XendMe sends videos from your iPhone or Android to your PC in original quality, over your Wi‑Fi. No account, no app to install on the phone.</p>
-    <div class="actions">
-      <a class="bouton plein grand" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-windows-amd64.exe">Download for Windows</a>
-      <a class="bouton leger grand" href="#telecharger">Linux and other options</a>
-    </div>
-    <p class="precision">Free and open source. Windows 10 and 11, Ubuntu and Debian. iPhone and Android.</p>
-    <div class="scene">
-      <div class="fenetre"><div class="barre-fenetre"><i></i><i></i><i></i></div>
-        <img src="/img/pc-en.webp" width="1280" height="860" alt="The XendMe window on the PC: a QR code to scan, received videos and the folder they go to."></div>
-      <div class="telephone"><img src="/img/telephone.webp" width="786" height="1318" alt="The XendMe page on the phone: a large Choose videos button and the list of transfers."></div>
+  <section class="cadre atouts" id="garanties">
+    <h2>What XendMe keeps intact</h2>
+    <p class="intro">WhatsApp and Telegram compress your videos. AirDrop stops at Apple devices. XendMe sends the file exactly as it left your phone.</p>
+    <div class="grille">
+      <article class="carte"><div class="tuile"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></div><h3>Original quality, proven</h3><p>No recompression. The PC compares the received file's fingerprint with the phone's and shows “identical to the original”.</p></article>
+      <article class="carte"><div class="tuile"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></div><h3>Wi‑Fi drops? It resumes</h3><p>The video goes in pieces, each one checked. If the connection drops, the transfer picks up where it left off.</p></article>
+      <article class="carte"><div class="tuile vive"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg></div><h3>Both ways</h3><p>Drop a video into the PC window: it shows up on the phone with a Download button.</p></article>
+      <article class="carte"><div class="tuile"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6 1.4 0 2.7.2 3.8.6"/><path d="m16 17 5 5m0-5-5 5"/></svg></div><h3>No account</h3><p>No sign-up, no email, no app on the phone. Scan a QR code and go.</p></article>
+      <article class="carte"><div class="tuile"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M9.5 15.5a3.5 3.5 0 0 1 5 0"/><circle cx="12" cy="18" r=".6"/></svg></div><h3>Nothing leaves your home</h3><p>Files go straight from the phone to the PC over your Wi‑Fi. No server in between, no telemetry.</p></article>
+      <article class="carte"><div class="tuile"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg></div><h3>Free and open source</h3><p>No subscription, no ads. The code is public under the Apache 2.0 license.</p></article>
     </div>
   </section>
 
-  <section class="cadre">
-    <div class="constat"><p class="grand">WhatsApp and Telegram compress your videos. AirDrop stops at Apple devices. <span>XendMe sends the file exactly as it left your phone, down to the last byte.</span></p></div>
-  </section>
-
-  <section class="cadre" id="garanties">
-    <div class="entete-section"><h2>What XendMe keeps intact</h2></div>
-    <div class="blocs">
-      <article class="bloc">
-        <h3>Original quality, proven</h3><p>No recompression: the 4K video you shot arrives in 4K, with its name and date. Checked on 2 GB files, fingerprints included.</p>
-        <div class="visuel terminal" role="img" aria-label="Two identical SHA-256 fingerprints, one for the original file and one for the received file."><span class="gris">$ sha256sum IMG_5000.MOV received/IMG_5000.MOV</span>
-8cacc7a8794dd8ad…6e716717b6  IMG_5000.MOV
-8cacc7a8794dd8ad…6e716717b6  received/IMG_5000.MOV
-<span class="ok">identical: file intact</span></div>
-      </article>
-      <article class="bloc">
-        <h3>Wi‑Fi drops? It resumes</h3><p>The video is sent in pieces, and each piece is checked on arrival. If the connection drops, the transfer picks up where it left off.</p>
-        <div class="visuel capture-coupure"><img src="/img/coupure.webp" width="746" height="286" alt="The phone shows Connection lost, resuming automatically, with the progress bar stopped at one third."></div>
-      </article>
-      <article class="bloc">
-        <h3>Both ways</h3><p>Finished editing? Drop the video into the PC window: it shows up on the phone with a Download button.</p>
-        <div class="visuel sens" aria-hidden="true"><span class="appareil">Phone</span>
-          <svg viewBox="0 0 54 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h42l-7-7M50 22H8l7 7"/></svg>
-          <span class="appareil">PC</span></div>
-      </article>
-      <article class="bloc">
-        <h3>Nothing leaves your home</h3><p>Files go straight from the phone to the PC, on your network.</p>
-        <ul class="liste-coches"><li>No account, no email</li><li>No server in between, no telemetry</li><li>A secret link that expires when you close XendMe</li><li>Videos and photos only, never executed</li></ul>
-      </article>
-    </div>
-  </section>
-
-  <section class="cadre" id="comment">
-    <div class="entete-section"><h2>How it works</h2><p>Two minutes the first time, ten seconds after that.</p></div>
-    <div class="etapes">
-      <div class="etape"><h3>Start XendMe on the PC</h3><p>Double-click the downloaded file. A page opens with a QR code.</p></div>
-      <div class="etape"><h3>Scan with your phone</h3><p>The camera is enough, on the same Wi‑Fi as the PC. The upload page opens in the browser.</p></div>
-      <div class="etape"><h3>Pick your videos</h3><p>They arrive in the PC's Videos folder, with a progress bar for each one.</p></div>
-    </div>
-  </section>
-
-  <section class="cadre" id="prix">
-    <div class="entete-section"><h2>What it costs</h2></div>
-    <div class="prix">
-      <div class="montant">0<small>$0, forever</small></div>
-      <ul class="liste-coches"><li>Full software, no paid tier</li><li>No subscription, no ads</li><li>Open source under the Apache 2.0 license</li></ul>
-    </div>
-  </section>
-
-  <section class="cadre" id="telecharger">
-    <div class="entete-section"><h2>Download XendMe</h2><p>One file, nothing else to install. Nothing to install on the phone either.</p></div>
-    <div class="telecharger">
-      <div class="systeme">
-        <h3>Windows 10 and 11</h3>
-        <p class="note">Double-click xendme-windows-amd64.exe: the XendMe window opens in your browser.</p>
-        <div class="boutons"><a class="bouton plein" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-windows-amd64.exe">Download (.exe)</a></div>
-        <p class="note">Windows shows “Windows protected your PC” because XendMe is not signed by a paid publisher: click “More info”, then “Run anyway”. On first launch, allow XendMe on private networks.</p>
+  <section class="cadre orbite" id="comment">
+    <div class="systeme" aria-hidden="true">
+      <img class="anneaux" src="/img/deco/orbite.svg" alt="" width="678" height="678">
+      <div class="centre"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9898"/><stop offset="1" stop-color="#8054ff"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lg2)"/><path d="M18 24h24l-6-6M46 40H22l6 6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="ronde">
+        <span class="astre a1"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>
+        <span class="astre a2"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg></span>
+        <span class="astre a3"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="2.5" width="15" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>
+        <img class="lune l1" src="/img/deco/planete.svg" alt="" width="32" height="32">
+        <img class="lune l2" src="/img/deco/planete.svg" alt="" width="32" height="32">
+        <img class="lune l3" src="/img/deco/planete.svg" alt="" width="32" height="32">
       </div>
-      <div class="systeme">
-        <h3>Ubuntu, Debian</h3>
-        <p class="note">.deb package with an entry in the applications menu.</p>
-        <div class="boutons">
-          <a class="bouton plein" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-linux-amd64.deb">Download (.deb) (x86-64)</a>
-          <a class="bouton leger" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-linux-arm64.deb">ARM64</a>
+    </div>
+    <div class="texte">
+      <h2>Three steps, that's it</h2>
+      <ol class="etapes">
+        <li><strong>Start XendMe on the PC.</strong> Its window opens with a QR code.</li>
+        <li><strong>Scan it with your phone,</strong> on the same Wi‑Fi. The upload page opens in the browser.</li>
+        <li><strong>Pick your videos.</strong> They land in the PC's Videos folder, with their name and date.</li>
+      </ol>
+      <a class="bouton" href="#telecharger">Download</a>
+    </div>
+  </section>
+
+  <div class="bande">
+    <section class="cadre appareils">
+      <h2>Works with what you already have</h2>
+      <ul class="marques">
+        <li>iPhone</li><li>Android</li><li>Windows</li><li>Linux</li><li>Safari</li><li>Chrome</li>
+      </ul>
+    </section>
+    <section class="cadre">
+      <div class="appel">
+        <div class="appel-texte">
+          <p class="petit-titre">Free, forever</p>
+          <h2>Send your next video in original quality</h2>
+          <a class="bouton noir" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-windows-amd64.exe">Download for Windows</a>
         </div>
-        <p class="note">Then: <code>sudo apt install ./xendme-linux-amd64.deb</code></p>
+        <img class="carte-monde" src="/img/deco/carte.svg" alt="" width="554" height="369">
       </div>
+    </section>
+  </div>
+
+  <section class="cadre telecharger" id="telecharger">
+    <div class="globe" aria-hidden="true">
+      <img src="/img/deco/globe.svg" alt="" width="542" height="542">
+      <img class="deco sphere s4" src="/img/deco/sphere.svg" alt="" width="136" height="136">
+      <img class="deco sphere s5" src="/img/deco/sphere.svg" alt="" width="136" height="136">
+    </div>
+    <div class="texte">
+      <h2>Download XendMe</h2>
+      <p class="intro">One file, nothing else to install. Nothing to install on the phone either.</p>
+      <a class="ligne" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-windows-amd64.exe"><span>Windows 10 and 11</span><span class="ext">.exe</span></a>
+      <a class="ligne" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-linux-amd64.deb"><span>Ubuntu, Debian (x86-64)</span><span class="ext">.deb</span></a>
+      <a class="ligne" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-linux-arm64.deb"><span>Ubuntu, Debian (ARM64)</span><span class="ext">.deb</span></a>
+      <div class="note">
+        <p>Windows shows “Windows protected your PC” because XendMe is not signed by a paid publisher: click “More info”, then “Run anyway”. On first launch, allow XendMe on private networks.</p>
+        <p>On Linux: <code>sudo apt install ./xendme-linux-amd64.deb</code></p>
+      </div>
+      <a class="bouton" href="https://github.com/rogerfarolix/xendme">View the code on GitHub</a>
     </div>
   </section>
 
-  <section class="cadre" id="questions">
-    <div class="entete-section"><h2>Questions and answers</h2></div>
-    <div class="questions"><details><summary>Is it really free?</summary><p>Yes. XendMe is open source (Apache 2.0 license) and costs nothing: no subscription, no paid tier, no ads.</p></details><details><summary>Do my videos go through the internet?</summary><p>No. They go straight from the phone to the PC over your Wi‑Fi. No server sees them, and XendMe collects no data.</p></details><details><summary>Do I need to install an app on the phone?</summary><p>No. The QR code opens a page in the phone's browser (Safari on iPhone, Chrome on Android). That's it.</p></details><details><summary>Does the iPhone keep my video quality?</summary><p>Yes, if you use “Choose File”. From the Photo Library, iOS compresses videos before handing them to the page (about 2.5 times less data); through the Files app, the video arrives exactly as filmed, in HEVC. XendMe guides you and warns you if iOS compressed a video.</p></details><details><summary>What if the Wi‑Fi drops during a transfer?</summary><p>The transfer picks up where it left off, without starting over. Just keep the phone screen on.</p></details><details><summary>Do both devices need the same Wi‑Fi?</summary><p>Yes, the phone and the PC must be on the same network. Use XendMe on a trusted Wi‑Fi (home, office): on public Wi‑Fi, someone on the same network could see the files.</p></details><details><summary>Why does Windows show a warning?</summary><p>Because XendMe is not signed with a paid certificate. Click “More info”, then “Run anyway”. The code is public on GitHub, so you can check what it does.</p></details><details><summary>What about Mac?</summary><p>Not yet. XendMe is available for Windows and Linux; a Mac version will come if people ask for it.</p></details></div>
-  </section>
-
-  <section class="cadre fin">
-    <h2>Send your next video in original quality</h2>
-    <div class="actions"><a class="bouton plein grand" href="https://github.com/rogerfarolix/xendme/releases/latest/download/xendme-windows-amd64.exe">Download for Windows</a>
-      <a class="bouton leger grand" href="https://github.com/rogerfarolix/xendme">View the code on GitHub</a></div>
-    <p>Free and open source. A star on GitHub helps other creators find it.</p>
+  <section class="cadre questions" id="questions">
+    <h2>Frequently asked questions</h2>
+    <div class="colonnes-faq"><div><details><summary>Is it really free?<span class="plus" aria-hidden="true"></span></summary><p>Yes. XendMe is open source (Apache 2.0 license) and costs nothing: no subscription, no paid tier, no ads.</p></details><details><summary>Do my videos go through the internet?<span class="plus" aria-hidden="true"></span></summary><p>No. They go straight from the phone to the PC over your Wi‑Fi. No server sees them, and XendMe collects no data.</p></details><details><summary>Do I need an app on the phone?<span class="plus" aria-hidden="true"></span></summary><p>No. The QR code opens a page in the phone's browser (Safari on iPhone, Chrome on Android). That's it.</p></details><details><summary>Does the iPhone keep my video quality?<span class="plus" aria-hidden="true"></span></summary><p>Yes, if you use “Choose File”. From the Photo Library, iOS compresses videos before handing them to the page (about 2.5 times less data); through the Files app, the video arrives exactly as filmed, in HEVC. XendMe guides you and warns you if iOS compressed a video.</p></details></div><div><details open><summary>What if the Wi‑Fi drops during a transfer?<span class="plus" aria-hidden="true"></span></summary><p>The transfer picks up where it left off, without starting over. Just keep the phone screen on.</p></details><details><summary>Do both devices need the same Wi‑Fi?<span class="plus" aria-hidden="true"></span></summary><p>Yes, the phone and the PC must be on the same network. Use XendMe on a trusted Wi‑Fi (home, office): on public Wi‑Fi, someone on the same network could see the files.</p></details><details><summary>Why does Windows show a warning?<span class="plus" aria-hidden="true"></span></summary><p>Because XendMe is not signed with a paid certificate. Click “More info”, then “Run anyway”. The code is public on GitHub, so you can check what it does.</p></details><details><summary>What about Mac?<span class="plus" aria-hidden="true"></span></summary><p>Not yet. XendMe is available for Windows and Linux; a Mac version will come if people ask for it.</p></details></div></div>
   </section>
 </main>
 
 <footer>
-  <div class="cadre">
-    <div class="colonnes">
-      <div><a class="logo" href="/en/"><img src="/favicon.svg" alt="" width="26" height="26">XendMe</a>
-        <p class="doux pied-texte">Your videos from phone to PC, and back, in original quality.</p></div>
-      <div><h4>Product</h4><ul><li><a href="#comment">How it works</a></li><li><a href="#telecharger">Download</a></li><li><a href="#questions">Questions</a></li></ul></div>
-      <div><h4>Project</h4><ul><li><a href="https://github.com/rogerfarolix/xendme">GitHub</a></li><li><a href="https://github.com/rogerfarolix/xendme/blob/main/LICENSE">Apache 2.0 license</a></li><li><a href="https://github.com/rogerfarolix/xendme/releases">Releases</a></li><li><a href="https://github.com/rogerfarolix/xendme/blob/main/docs/PREMIER_ENVOI.md">First transfer guide (French)</a></li></ul></div>
-      <div><h4>Language</h4><ul><li><a href="/" data-langue="fr" hreflang="fr">Français</a></li><li><a href="/en/" data-langue="en" hreflang="en">English</a></li><li><a href="https://roger.nealix.org">Contact</a></li></ul></div>
+  <div class="pied">
+    <div class="cadre pied-grille">
+      <div><a class="logo" href="/en/"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9898"/><stop offset="1" stop-color="#8054ff"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lg3)"/><path d="M18 24h24l-6-6M46 40H22l6 6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>XendMe</span></a>
+        <p>Your videos from phone to PC, and back, in original quality.</p></div>
+      <div class="liens">
+        <h4>Links</h4>
+        <ul><li><a href="#garanties">Highlights</a></li><li><a href="#comment">How it works</a></li><li><a href="#telecharger">Download</a></li><li><a href="#questions">Questions</a></li></ul>
+        <ul><li><a href="https://github.com/rogerfarolix/xendme">GitHub</a></li><li><a href="https://github.com/rogerfarolix/xendme/blob/main/LICENSE">Apache 2.0 license</a></li><li><a href="https://github.com/rogerfarolix/xendme/releases">Releases</a></li><li><a href="https://github.com/rogerfarolix/xendme/blob/main/docs/PREMIER_ENVOI.md">First transfer guide (French)</a></li></ul>
+        <ul><li><a href="/" data-langue="fr" hreflang="fr">Français</a></li><li><a href="/en/" data-langue="en" hreflang="en">English</a></li><li><a href="https://roger.nealix.org">Contact</a></li></ul>
+      </div>
     </div>
-    <div class="bas"><span>© 2026 Roger Gnanih. XendMe is open source.</span><span>This site uses no cookies and no analytics.</span></div>
+  </div>
+  <div class="cadre bas">
+    <span>© 2026 Roger Gnanih. This site uses no cookies and no analytics. Layout based on the free template by inkyy.com.</span>
+    <a class="rond" href="https://github.com/rogerfarolix/xendme" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg></a>
   </div>
 </footer>
 <script src="/langue.js"></script>
