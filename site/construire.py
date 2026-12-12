@@ -64,6 +64,16 @@ MODELE = Template("""<!doctype html>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"XendMe","operatingSystem":"Windows, Linux","applicationCategory":"UtilitiesApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"license":"https://www.apache.org/licenses/LICENSE-2.0","url":"https://xendme.nealix.org/"}</script>
 </head>
 <body>
+<header class="menu">
+  <div class="cadre menu-in">
+    <a class="logo" href="${chemin}">${logo1}<span>XendMe</span></a>
+    <nav aria-label="${nav_label}">
+      <a class="lien" href="#comment">${nav_comment}</a>
+      <a class="lien" href="#questions">${nav_questions}</a>
+      <a class="bouton" href="#telecharger">${nav_telecharger}</a>
+    </nav>
+  </div>
+</header>
 <div class="haut">
   <div class="lignes" aria-hidden="true"></div>
   <img class="deco halo" src="/img/deco/halo.svg" alt="" width="538" height="538">
@@ -71,14 +81,6 @@ MODELE = Template("""<!doctype html>
   <img class="deco sphere s2" src="/img/deco/sphere.svg" alt="" width="136" height="136">
   <img class="deco sphere s3" src="/img/deco/sphere.svg" alt="" width="136" height="136">
 
-  <header class="cadre menu">
-    <a class="logo" href="${chemin}">${logo1}<span>XendMe</span></a>
-    <nav aria-label="${nav_label}">
-      <a class="lien" href="#comment">${nav_comment}</a>
-      <a class="lien" href="#questions">${nav_questions}</a>
-      <a class="bouton" href="#telecharger">${nav_telecharger}</a>
-    </nav>
-  </header>
 
   <section class="accueil">
     <h1>${h1_a}<br>${h1_b}</h1>

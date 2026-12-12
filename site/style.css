@@ -44,13 +44,14 @@ code { font: 13px/1.5 ui-monospace, Consolas, monospace; color: #fff; background
 .s3 { width: 191px; left: calc(50% - 628px); top: 370px; animation-delay: -6s; }
 @keyframes flotte { to { transform: translate3d(0, -26px, 0); } }
 
-.menu { display: flex; align-items: center; justify-content: space-between; height: 98px; }
+.menu { position: fixed; inset: 0 0 auto; z-index: 50; background: rgba(0, 0, 0, .72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid #ffffff10; }
+.menu-in { display: flex; align-items: center; justify-content: space-between; height: 98px; }
 .logo { display: inline-flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
 .menu nav { display: flex; align-items: center; gap: 34px; }
 .menu .lien { font-size: 14px; color: #fff; opacity: .85; transition: opacity .2s; }
 .menu .lien:hover { opacity: 1; }
 
-.accueil { text-align: center; padding-top: 71px; }
+.accueil { text-align: center; padding-top: 169px; }
 .accueil h1 { font-size: 64px; line-height: 80px; letter-spacing: -.01em; }
 .chapo { width: min(577px, 100% - 48px); margin: 18px auto 25px; color: var(--gris); font-size: 14px; line-height: 33px; }
 .precision { margin-top: 14px; color: #6f6f78; font-size: 13px; }
@@ -63,7 +64,7 @@ code { font: 13px/1.5 ui-monospace, Consolas, monospace; color: #fff; background
 .ecran-tel { flex: none; width: 25.5%; min-width: 0; border-radius: 18px !important; }
 
 /* Points forts */
-main > section { scroll-margin-top: 20px; }
+main > section { scroll-margin-top: 110px; }
 .atouts { padding-top: 0; }
 .intro { color: var(--gris); max-width: 577px; line-height: 33px; margin-top: 5px; }
 .grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 33px; }
@@ -157,6 +158,7 @@ details p { margin: 0 28px; padding: 14px 0 18px; border-top: 1px solid #2d2d34;
   .orbite { grid-template-columns: 1fr; justify-items: center; text-align: left; }
   .systeme { width: min(560px, 100%); margin-left: 0; }
   .telecharger { grid-template-columns: 1fr; justify-items: center; }
+  .telecharger .globe { order: 2; }
   .globe > img:first-child { width: min(420px, 80vw); }
   .s4, .s5 { display: none; }
   .carte-monde { opacity: .35; }
@@ -173,7 +175,9 @@ details p { margin: 0 28px; padding: 14px 0 18px; border-top: 1px solid #2d2d34;
   h2, .appareils h2, .appel h2 { font-size: 30px; line-height: 40px; }
   .orbite h2, .telecharger h2 { line-height: 40px; }
   .accueil h1 { font-size: 36px; line-height: 46px; }
-  .accueil { padding-top: 40px; }
+  .menu-in { height: 76px; }
+  .accueil { padding-top: 116px; }
+  main > section { scroll-margin-top: 88px; }
   .menu .lien { display: none; }
   .menu .bouton { padding: 10px 18px; }
   .grille { grid-template-columns: 1fr; }
