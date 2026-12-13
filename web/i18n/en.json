@@ -66,5 +66,9 @@
   "tel.ios2": "If the video is only in Photos: open it, Share, “Save to Files”, then go back to step 1.",
   "tel.ios3": "From the Photo Library, iOS compresses videos before handing them to the page (about 2.5 times less data).",
   "tel.compresseeIOS": "Received, but iOS had compressed it (Photo Library). For the original, use “Choose File”.",
-  "pc.programme": "program: only open it if you know where it came from"
+  "pc.programme": "program: only open it if you know where it came from",
+  "pc.majTitre": "XendMe {version} is available.",
+  "pc.majTexte": "Download it from the website, then replace the old file: your settings are kept.",
+  "pc.majBouton": "Download",
+  "pc.majReglage": "Check for updates at startup"
 }

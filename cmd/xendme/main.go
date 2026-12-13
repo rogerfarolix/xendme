@@ -6,6 +6,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/rogerfarolix/xendme/internal/majour"
 	"log"
 	"net"
 	"net/http"
@@ -15,6 +16,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strconv"
+	"sync"
 	"syscall"
 	"time"
 
@@ -65,15 +67,32 @@ func main() {
 	if *dossier == "" {
 		*dossier = fichiers.DossierParDefaut()
 	}
-	enregistrer := func(d string) error {
+	// Les deux réglages peuvent changer en même temps depuis la page du PC : un seul enregistrement à la fois.
+	var muReglages sync.Mutex
+	enregistrer := func(modifier func(*reglages.Reglages)) error {
+		muReglages.Lock()
+		defer muReglages.Unlock()
 		if errReglages != nil {
 			return errReglages
 		}
-		r.Dossier = d
+		modifier(&r)
 		return reglages.Enregistrer(cheminReglages, r)
 	}
 
-	s, err := serveur.Nouveau(serveur.Config{Dossier: *dossier, AuChangementDeDossier: enregistrer})
+	var s *serveur.Serveur
+	s, err := serveur.Nouveau(serveur.Config{
+		Dossier: *dossier, Version: version, VerifierMiseAJour: !r.SansMiseAJour,
+		AuChangementDeDossier: func(d string) error {
+			return enregistrer(func(r *reglages.Reglages) { r.Dossier = d })
+		},
+		AuChangementMiseAJour: func(actif bool) error {
+			err := enregistrer(func(r *reglages.Reglages) { r.SansMiseAJour = !actif })
+			if err == nil && actif {
+				go chercherMiseAJour(s)
+			}
+			return err
+		},
+	})
 	if err != nil {
 		fatal(err)
 	}
@@ -102,6 +121,10 @@ func main() {
 	srvPC := nouveauServeurHTTP(s.HandlerPC(hotePC))
 	go servir(srvTel, lTel)
 	go servir(srvPC, lPC)
+
+	if !r.SansMiseAJour {
+		go chercherMiseAJour(s)
+	}
 
 	fmt.Println("XendMe", version, "est prêt.")
 	fmt.Println("  Page du PC   :", urlPC)
@@ -199,4 +222,24 @@ func fatal(err error) {
 		fmt.Scanln()
 	}
 	os.Exit(1)
+}
+
+// chercherMiseAJour demande au site s'il existe une version plus récente et l'annonce sur la page du PC.
+// Une seule requête, sans rien envoyer sur l'utilisateur ; un échec (pas d'Internet...) est silencieux.
+// Les compilations locales (« dev », « 1.2.0-test ») ne vérifient rien.
+func chercherMiseAJour(s *serveur.Serveur) {
+	if !majour.EstPublication(version) {
+		return
+	}
+	ctx, annuler := context.WithTimeout(context.Background(), 15*time.Second)
+	defer annuler()
+	v, err := majour.Verifier(ctx, &http.Client{Timeout: 15 * time.Second}, majour.Adresse, version)
+	if err != nil {
+		log.Printf("vérification des mises à jour impossible : %v", err)
+		return
+	}
+	if v != "" {
+		log.Printf("nouvelle version disponible : %s", v)
+		s.AnnoncerMiseAJour(v)
+	}
 }

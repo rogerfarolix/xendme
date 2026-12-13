@@ -1,4 +1,5 @@
-// Package reglages garde les choix de l'utilisateur d'une session à l'autre (dossier de réception).
+// Package reglages garde les choix de l'utilisateur d'une session à l'autre (dossier de réception,
+// vérification des mises à jour).
 // Le fichier vit dans le dossier de configuration du système, jamais ailleurs.
 package reglages
 
@@ -11,6 +12,8 @@ import (
 // Reglages est ce qui est enregistré sur le disque.
 type Reglages struct {
 	Dossier string `json:"dossier,omitempty"`
+	// SansMiseAJour coupe la vérification des mises à jour au démarrage (active par défaut).
+	SansMiseAJour bool `json:"sansMiseAJour,omitempty"`
 }
 
 // Chemin renvoie l'emplacement du fichier de réglages.

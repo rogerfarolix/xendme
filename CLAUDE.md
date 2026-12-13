@@ -51,6 +51,11 @@ installer sur le téléphone** (le téléphone utilise son navigateur), en deux 
   (décision de Roger du 12/12/2026, à la demande des premiers utilisateurs) : tous les types de fichiers sont
   acceptés ; chaque fichier reçu porte la marque Windows Zone.Identifier (zone 3), les programmes sont signalés
   sur le PC, et un fichier partagé au téléphone est toujours servi en pièce jointe, isolé (CSP sandbox).
+- **Mises à jour** (décision de Roger du 13/12/2026) : depuis la 1.3, vérification automatique au démarrage,
+  désactivable sur la page du PC. Une seule requête GET vers `https://xendme.nealix.org/version.json` (écrit par
+  `outils/compteur.py`), rien d'autre envoyé, jamais de téléchargement ni d'installation automatique ; bandeau et
+  bouton qui ouvre la page de téléchargement du site. Toute nouvelle connexion de l'application à Internet doit être
+  annoncée dans la section « Tes données » du site.
 - **Langue** : interface en français d'abord, anglais ensuite (fichiers de traduction dès le départ).
 - **Licence** : open source Apache 2.0, comme Motivy (à confirmer par Roger au moment de publier).
 

@@ -13,6 +13,10 @@
   <p class="statut" id="statut" aria-live="polite"></p>
 </header>
 <p class="bandeau" id="bandeau" role="alert" hidden></p>
+<div class="maj" id="maj" role="status" hidden>
+  <p><strong id="majTitre"></strong> <span data-t="pc.majTexte"></span></p>
+  <button class="petit" id="majOuvrir" type="button" data-t="pc.majBouton"></button>
+</div>
 
 <main class="pc-grille">
   <section class="appairage">
@@ -65,6 +69,10 @@
     <div id="partages"></div>
   </section>
 </main>
+<footer class="pied-pc">
+  <span id="version"></span>
+  <label class="case"><input type="checkbox" id="verifMaj"> <span data-t="pc.majReglage"></span></label>
+</footer>
 
 <div class="voile" id="voile" hidden>
   <div class="voile-cadre">

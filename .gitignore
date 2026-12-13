@@ -2,3 +2,4 @@ dist/
 *.part
 CLAUDE.local.md
 site/telechargements.json
+site/version.json

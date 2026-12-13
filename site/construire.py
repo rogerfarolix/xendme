@@ -304,6 +304,7 @@ FAQ_FR = [
     ("Et si le Wi-Fi coupe pendant l'envoi ?", "L'envoi reprend tout seul là où il s'était arrêté, sans tout renvoyer. Garde juste l'écran du téléphone allumé."),
     ("Il faut être sur le même Wi-Fi ?", "Oui, le téléphone et le PC doivent être sur le même réseau. Utilise XendMe sur un Wi-Fi de confiance (maison, bureau) : sur un Wi-Fi public, un voisin de réseau pourrait voir les fichiers."),
     ("Pourquoi Windows affiche un avertissement ?", "Parce que XendMe n'est pas signé par un certificat payant. Clique sur « Informations complémentaires » puis « Exécuter quand même ». Le code est public sur GitHub : tu peux vérifier ce qu'il fait."),
+    ("Comment savoir s'il y a une nouvelle version ?", "Depuis la version 1.3, XendMe vérifie au démarrage et affiche un bandeau quand une nouvelle version est disponible. Télécharge-la sur ce site et remplace l'ancien fichier : tes réglages sont gardés. Tu peux couper cette vérification en bas de la fenêtre. Avec une version plus ancienne, reviens simplement sur ce site."),
     ("Et sur Mac ?", "Pas encore. XendMe existe pour Windows et Linux ; une version Mac viendra si elle est demandée."),
 ]
 
@@ -316,6 +317,7 @@ FAQ_EN = [
     ("What if the Wi-Fi drops during a transfer?", "The transfer picks up where it left off, without starting over. Just keep the phone screen on."),
     ("Do both devices need the same Wi-Fi?", "Yes, the phone and the PC must be on the same network. Use XendMe on a trusted Wi-Fi (home, office): on public Wi-Fi, someone on the same network could see the files."),
     ("Why does Windows show a warning?", "Because XendMe is not signed with a paid certificate. Click “More info”, then “Run anyway”. The code is public on GitHub, so you can check what it does."),
+    ("How do I know a new version is out?", "Since version 1.3, XendMe checks at startup and shows a banner when a new version is available. Download it from this site and replace the old file: your settings are kept. You can turn this check off at the bottom of the window. With an older version, just come back to this site."),
     ("What about Mac?", "Not yet. XendMe is available for Windows and Linux; a Mac version will come if people ask for it."),
 ]
 
@@ -351,7 +353,7 @@ FR = dict(
     h2_donnees="Tes données restent chez toi",
     donnees_intro="Personne d'autre que toi ne voit tes fichiers, pas même nous. Voici exactement ce qui passe par où.",
     d1_titre="Tes fichiers ne passent par aucun serveur", d1_texte="Ils vont directement du téléphone au PC, sur ton Wi-Fi. Ni nous ni personne d'autre ne peut les voir : ils ne sortent jamais de ton réseau.",
-    d2_titre="L'application ne contacte jamais Internet", d2_texte="Pas de compte, pas de statistiques, pas de publicité. XendMe marche même sans connexion Internet, du moment que le téléphone et le PC sont sur le même Wi-Fi.",
+    d2_titre="L'application ne demande qu'une chose à Internet", d2_texte="Depuis la version 1.3, au démarrage, XendMe demande à notre site s'il existe une nouvelle version : une seule requête, sans compte ni statistiques, que tu peux couper en bas de la fenêtre. Notre serveur voit alors ton adresse IP, comme pour une visite du site. Le reste du temps, rien ne sort : XendMe marche même sans connexion Internet.",
     d3_titre="Le site, lui, garde un journal des visites", d3_texte="Comme tout site web, notre serveur note l'adresse IP et la page vue de chaque visite du site. Aucun cookie, aucun outil de mesure d'audience. Le fichier se télécharge depuis GitHub, qui voit aussi ton adresse.",
     d4_titre="Tu peux tout vérifier", d4_texte="Le code de XendMe est public sur GitHub : n'importe qui peut lire ce qu'il fait. Le compteur de téléchargements vient de GitHub, il ne dit rien sur toi.",
     h2_faq="Questions fréquentes",
@@ -406,7 +408,7 @@ EN = dict(
     h2_donnees="Your data stays with you",
     donnees_intro="Nobody but you sees your files, not even us. Here is exactly what goes where.",
     d1_titre="Your files never touch a server", d1_texte="They go straight from the phone to the PC over your Wi-Fi. Neither we nor anyone else can see them: they never leave your network.",
-    d2_titre="The app never contacts the internet", d2_texte="No account, no analytics, no ads. XendMe even works without an internet connection, as long as the phone and the PC are on the same Wi-Fi.",
+    d2_titre="The app asks the internet one thing only", d2_texte="Since version 1.3, at startup, XendMe asks our website whether a new version exists: a single request, no account, no analytics, and you can turn it off at the bottom of the window. Our server then sees your IP address, as for a visit to the site. Otherwise nothing leaves: XendMe even works without an internet connection.",
     d3_titre="The website does keep a visit log", d3_texte="Like any website, our server records the IP address and page of each visit to this site. No cookies, no analytics tools. The app downloads from GitHub, which also sees your address.",
     d4_titre="You can check everything", d4_texte="XendMe's code is public on GitHub: anyone can read what it does. The download counter comes from GitHub and says nothing about you.",
     h2_faq="Frequently asked questions",

@@ -111,6 +111,17 @@ en 200, site redéployé et réponse iPhone en ligne.
   propriétés de l'exe, lien « latest » en 200 ; site redéployé, compteur en ligne (29), tâche cron horaire installée
   sur le serveur, guide Windows et section « Tes données » vérifiés en ligne (français, anglais, mobile).
 
+## Version 1.3 (13/12/2026)
+
+- [ ] **14. Être prévenu des mises à jour** : vérification au démarrage (désactivable), bandeau « XendMe x.y.z est
+  disponible » et bouton qui ouvre la page de téléchargement, version affichée en bas de la page du PC ;
+  `outils/compteur.py` publie `version.json` (dernière version publiée sur GitHub) ; section « Tes données »,
+  FAQ et README mis à jour. Vérifié : `go test ./...` vert (comparaison de versions, réponse farfelue, trop longue,
+  trop lente, réglage par défaut actif, réglage depuis le PC seulement, adresse ouverte fixe) ; de bout en bout
+  avec un faux site local annonçant 1.3.0 et une compilation 1.2.0, réglages isolés : une requête au lancement et
+  bandeau affiché, case décochée enregistrée et bandeau masqué, aucune requête au lancement suivant, requête
+  aussitôt la case recochée. Reste : publication sur accord de Roger.
+
 ## Version 2 (cadrage la semaine du 14/12/2026)
 
 Application web installable xendme.nealix.org, envoi entre deux appareils quelconques sur le même Wi-Fi (WebRTC,

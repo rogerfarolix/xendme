@@ -17,3 +17,14 @@ func TestAllerRetour(t *testing.T) {
 		t.Fatalf("relu %q", r.Dossier)
 	}
 }
+
+func TestMisesAJourActiveesParDefaut(t *testing.T) {
+	c := filepath.Join(t.TempDir(), "reglages.json")
+	if Charger(c).SansMiseAJour {
+		t.Fatal("la vérification des mises à jour doit être active par défaut")
+	}
+	Enregistrer(c, Reglages{Dossier: "x", SansMiseAJour: true})
+	if r := Charger(c); !r.SansMiseAJour || r.Dossier != "x" {
+		t.Fatalf("relu %+v", r)
+	}
+}

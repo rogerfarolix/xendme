@@ -32,6 +32,7 @@ async function rafraichir() {
     return;
   }
   bandeau('');
+  majAJour(e);
   document.getElementById('url').textContent = e.url;
   const statut = document.getElementById('statut');
   statut.textContent = t(e.telephone ? 'pc.connecte' : 'pc.attente');
@@ -91,3 +92,20 @@ form.onsubmit = async ev => {
   if (r.ok) { form.hidden = true; rafraichir(); }
 };
 pret.then(() => { rafraichir(); setInterval(rafraichir, 1000); });
+
+// Mises à jour : bandeau si le site annonce une version plus récente, numéro de version et réglage en bas.
+const verifMaj = document.getElementById('verifMaj');
+function majAJour(e) {
+  const maj = document.getElementById('maj');
+  maj.hidden = !e.miseAJour;
+  if (e.miseAJour) document.getElementById('majTitre').textContent = t('pc.majTitre', { version: e.miseAJour });
+  document.getElementById('version').textContent = e.version ? 'XendMe ' + e.version : '';
+  if (document.activeElement !== verifMaj) verifMaj.checked = e.verifierMiseAJour;
+}
+document.getElementById('majOuvrir').onclick = () => fetch('api/site', { method: 'POST' });
+verifMaj.onchange = async () => {
+  const r = await fetch('api/reglages', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ verifierMiseAJour: verifMaj.checked }) });
+  if (!r.ok) verifMaj.checked = !verifMaj.checked;
+  rafraichir();
+};

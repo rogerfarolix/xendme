@@ -27,7 +27,9 @@ Le guide pas à pas est dans [docs/PREMIER_ENVOI.md](docs/PREMIER_ENVOI.md).
   pendant un envoi de 2 Go.
 - **Coupure du Wi-Fi** : l'envoi reprend là où il s'était arrêté. Chaque morceau porte un CRC-32 vérifié par le PC.
 - **Rien ne sort de chez toi** : XendMe n'écoute que sur l'adresse du réseau local, la page du PC seulement sur
-  127.0.0.1. Aucune télémétrie, aucune ressource chargée depuis Internet.
+  127.0.0.1. Aucune télémétrie, aucune ressource chargée depuis Internet. Seule exception, depuis la 1.3 : au
+  démarrage, une requête vers `https://xendme.nealix.org/version.json` pour annoncer une nouvelle version
+  (désactivable en bas de la fenêtre, rien n'est jamais téléchargé ni installé automatiquement).
 - **Session éphémère** : le lien du QR code contient un code aléatoire de 128 bits qui disparaît quand tu fermes
   XendMe. Tous les types de fichiers passent ; aucun fichier reçu n'est jamais ouvert par XendMe, chacun porte la
   marque « venu d'Internet » de Windows (avertissement avant d'ouvrir un programme), et les programmes reçus sont

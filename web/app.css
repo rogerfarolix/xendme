@@ -158,3 +158,13 @@ button, input { font: inherit; }
 .astuce summary { cursor: pointer; color: var(--encre); font-weight: 600; }
 .astuce p { margin-top: 8px; }
 .astuce ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; color: var(--encre); }
+
+/* Mise à jour disponible, et pied de la page du PC */
+.maj { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1120px; margin: 0 auto 12px;
+  padding: 12px 14px 12px 18px; border-radius: 14px; background: var(--accent-fond); color: var(--accent-encre); font-size: 15px; animation: apparait .4s ease-out; }
+.maj[hidden] { display: none; }
+.maj p { margin: 0; color: inherit; }
+.pied-pc { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; max-width: 1120px; margin: 8px auto 24px; padding: 0 24px; color: var(--doux); font-size: 13.5px; }
+.pied-pc .case { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.pied-pc input { width: 16px; height: 16px; accent-color: var(--accent); }
+@keyframes apparait { from { opacity: 0; transform: translateY(-6px); } }

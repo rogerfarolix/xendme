@@ -5,6 +5,7 @@ package serveur
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/rogerfarolix/xendme/internal/majour"
 	"io"
 	"io/fs"
 	"log"
@@ -30,6 +31,13 @@ type Config struct {
 	// AuChangementDeDossier est appelé quand on choisit un autre dossier depuis la page du PC
 	// (pour l'enregistrer). Peut être nil.
 	AuChangementDeDossier func(string) error
+	// Version de XendMe, affichée sur la page du PC.
+	Version string
+	// VerifierMiseAJour : la vérification des mises à jour au démarrage est active.
+	VerifierMiseAJour bool
+	// AuChangementMiseAJour est appelé quand on coche ou décoche la vérification sur la page du PC
+	// (pour l'enregistrer, et vérifier tout de suite si on vient de l'activer). Peut être nil.
+	AuChangementMiseAJour func(bool) error
 }
 
 // Recu décrit un fichier arrivé sur le PC.
@@ -62,6 +70,9 @@ type Serveur struct {
 	instance string // pid-aléatoire : sous-dossier des envois inachevés propre à cette instance
 
 	contact atomic.Int64 // dernière requête du téléphone (Unix ms), pour afficher « Téléphone connecté »
+
+	miseAJour string // version plus récente annoncée par le site, "" si aucune (protégée par mu)
+	verifier  bool   // vérification des mises à jour active (protégée par mu)
 }
 
 // Nouveau prépare une session avec deux codes neufs.
@@ -75,7 +86,7 @@ func Nouveau(cfg Config) (*Serveur, error) {
 	s := &Serveur{
 		cfg: cfg, codeTel: session.Nouveau(), codePC: session.Nouveau(), dossier: cfg.Dossier,
 		envois: map[string]*envoi{}, parCle: map[string]*envoi{}, partiels: map[string]bool{},
-		partages: map[string]*Partage{},
+		partages: map[string]*Partage{}, verifier: cfg.VerifierMiseAJour,
 	}
 	s.instance = fmt.Sprintf("%d-%s", os.Getpid(), session.Nouveau()[:8])
 	nettoyerPartiels(cfg.Dossier) // restes d'une instance arrêtée sans pouvoir fermer
@@ -158,6 +169,8 @@ func (s *Serveur) HandlerPC(hote string) http.Handler {
 	mux.HandleFunc("GET /api/etat", s.etat)
 	mux.HandleFunc("POST /api/dossier", s.changerDossier)
 	mux.HandleFunc("POST /api/ouvrir", s.ouvrirDossier)
+	mux.HandleFunc("POST /api/reglages", s.changerReglages)
+	mux.HandleFunc("POST /api/site", s.ouvrirSite)
 	mux.HandleFunc("PUT /api/partages", s.ajouterPartage)
 	mux.HandleFunc("DELETE /api/partages/{id}", s.retirerPartage)
 	mux.Handle("GET /", statique())
@@ -252,9 +265,10 @@ func (s *Serveur) etat(w http.ResponseWriter, r *http.Request) {
 			enCours = append(enCours, EnCours{Nom: e.nom, Recu: e.recuLu(), Taille: e.taille})
 		}
 	}
-	dossier := s.dossier
+	dossier, miseAJour, verifier := s.dossier, s.miseAJour, s.verifier
 	s.mu.Unlock()
 	repondreJSON(w, http.StatusOK, map[string]any{"url": s.urlTel, "dossier": dossier, "recus": recus, "enCours": enCours,
+		"version": s.cfg.Version, "miseAJour": miseAJour, "verifierMiseAJour": verifier,
 		"partages": s.listePartages(), "libre": espaceLibre(dossier), "totalRecus": total,
 		"telephone": time.Since(time.UnixMilli(s.contact.Load())) < 6*time.Second})
 }
@@ -313,4 +327,45 @@ func repondreJSON(w http.ResponseWriter, code int, v any) {
 
 func repondreErreur(w http.ResponseWriter, code int, msg string) {
 	repondreJSON(w, code, map[string]string{"erreur": msg})
+}
+
+// AnnoncerMiseAJour signale à la page du PC qu'une version plus récente existe.
+func (s *Serveur) AnnoncerMiseAJour(version string) {
+	s.mu.Lock()
+	s.miseAJour = version
+	s.mu.Unlock()
+}
+
+func (s *Serveur) changerReglages(w http.ResponseWriter, r *http.Request) {
+	var corps struct {
+		VerifierMiseAJour *bool `json:"verifierMiseAJour"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<10)).Decode(&corps); err != nil || corps.VerifierMiseAJour == nil {
+		repondreErreur(w, http.StatusBadRequest, "réglage illisible")
+		return
+	}
+	v := *corps.VerifierMiseAJour
+	if s.cfg.AuChangementMiseAJour != nil {
+		if err := s.cfg.AuChangementMiseAJour(v); err != nil {
+			repondreErreur(w, http.StatusInternalServerError, "réglage non enregistré")
+			return
+		}
+	}
+	s.mu.Lock()
+	s.verifier = v
+	if !v {
+		s.miseAJour = ""
+	}
+	s.mu.Unlock()
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// ouvrirSite ouvre la page de téléchargement du site dans le navigateur du système.
+// L'adresse est fixe : la requête ne peut pas en choisir une autre.
+func (s *Serveur) ouvrirSite(w http.ResponseWriter, r *http.Request) {
+	if err := ouvrirLien(majour.PageTelechargement); err != nil {
+		repondreErreur(w, http.StatusInternalServerError, "ouverture impossible")
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }

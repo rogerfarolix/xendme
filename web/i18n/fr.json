@@ -66,5 +66,9 @@
   "tel.ios2": "Si la vidéo n'est que dans Photos : ouvre-la, Partager, « Enregistrer dans Fichiers », puis reviens à l'étape 1.",
   "tel.ios3": "Depuis la Photothèque, iOS compresse les vidéos avant de les donner à la page (environ 2,5 fois moins de données).",
   "tel.compresseeIOS": "Reçue, mais iOS l'avait compressée (Photothèque). Pour l'original, passe par « Choisir un fichier ».",
-  "pc.programme": "programme : ne l'ouvre que si tu sais d'où il vient"
+  "pc.programme": "programme : ne l'ouvre que si tu sais d'où il vient",
+  "pc.majTitre": "XendMe {version} est disponible.",
+  "pc.majTexte": "Télécharge-la sur le site, puis remplace l'ancien fichier : tes réglages sont gardés.",
+  "pc.majBouton": "Télécharger",
+  "pc.majReglage": "Vérifier les mises à jour au démarrage"
 }
