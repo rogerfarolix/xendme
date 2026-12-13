@@ -113,14 +113,17 @@ en 200, site redéployé et réponse iPhone en ligne.
 
 ## Version 1.3 (13/12/2026)
 
-- [ ] **14. Être prévenu des mises à jour** : vérification au démarrage (désactivable), bandeau « XendMe x.y.z est
+- [x] **14. Être prévenu des mises à jour** : vérification au démarrage (désactivable), bandeau « XendMe x.y.z est
   disponible » et bouton qui ouvre la page de téléchargement, version affichée en bas de la page du PC ;
   `outils/compteur.py` publie `version.json` (dernière version publiée sur GitHub) ; section « Tes données »,
   FAQ et README mis à jour. Vérifié : `go test ./...` vert (comparaison de versions, réponse farfelue, trop longue,
   trop lente, réglage par défaut actif, réglage depuis le PC seulement, adresse ouverte fixe) ; de bout en bout
   avec un faux site local annonçant 1.3.0 et une compilation 1.2.0, réglages isolés : une requête au lancement et
   bandeau affiché, case décochée enregistrée et bandeau masqué, aucune requête au lancement suivant, requête
-  aussitôt la case recochée. Reste : publication sur accord de Roger.
+  aussitôt la case recochée. Release v1.3.0 publiée le 13/12/2026 après accord de Roger : CI verte, empreintes des
+  six fichiers vérifiées, `-version` = « XendMe 1.3.0 » et version dans les propriétés de l'exe, lien « latest » en
+  200 ; `version.json` en ligne à 1.3.0 ; en réel, une compilation 1.2.9 interrogeant le vrai site affiche le
+  bandeau « XendMe 1.3.0 est disponible ».
 
 ## Version 2 (cadrage la semaine du 14/12/2026)
 
